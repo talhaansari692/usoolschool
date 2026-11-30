@@ -20,10 +20,13 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^14.14.0",
+    "jose": "^6.2.18",
     "lucide-react": "^1.84.0",
+    "mongoose": "^9.13.1",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "resend": "^6.41.0",
     "tailwind-merge": "^3.5.0",
     "zod": "^4.3.6"
   },
@@ -39,6 +42,7 @@
     "eslint-config-next": "^16.4.6",
     "jsdom": "^28.1.0",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }

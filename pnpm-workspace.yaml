@@ -1,5 +1,5 @@
+allowBuilds:
+  esbuild: true
 minimumReleaseAgeExclude:
   - lucide-react@1.84.0
-onlyBuiltDependencies:
-  - esbuild
 verifyDepsBeforeRun: false
