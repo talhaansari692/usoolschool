@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowRight, BookOpen, Clock } from "lucide-react";
 import {
   formatRupeesFromPaise,
@@ -24,11 +21,7 @@ export function CourseCard({ course }: { course: CatalogCourse }) {
   );
 
   return (
-    <motion.div
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-      className="h-full min-w-0 w-full"
-    >
+    <div className="h-full min-w-0 w-full transition-transform duration-200 hover:-translate-y-1">
       <Card className="group flex h-full min-w-0 w-full flex-col justify-between overflow-hidden transition-shadow hover:shadow-md">
         <div
           aria-hidden="true"
@@ -80,6 +73,6 @@ export function CourseCard({ course }: { course: CatalogCourse }) {
           </Link>
         </CardFooter>
       </Card>
-    </motion.div>
+    </div>
   );
 }

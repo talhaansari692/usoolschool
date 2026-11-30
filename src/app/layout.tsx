@@ -38,20 +38,20 @@ const dmSans = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: `${BRAND.name} | Practical Financial Education for India`,
+    default: `${BRAND.name} | Practical Education for Everyday India`,
     template: `%s | ${BRAND.name}`,
   },
   description:
-    "Learn budgeting, saving, credit scores, loans, taxes, insurance, and MSME finance in plain language. Powered by F2 Fintech.",
+    "Structured courses and live classes across career skills, business, academics, and finance — explained in plain language. Powered by F2 Fintech.",
   applicationName: BRAND.name,
   icons: {
     icon: [{ url: BRAND.logos.favicon, type: "image/webp" }],
     apple: [{ url: BRAND.logos.favicon, type: "image/webp" }],
   },
   openGraph: {
-    title: `${BRAND.name} | Practical Financial Education for India`,
+    title: `${BRAND.name} | Practical Education for Everyday India`,
     description:
-      "Plain-language courses and live classes on money basics, CIBIL credit scores, loans, taxes, and MSME finance. Powered by F2 Fintech.",
+      "Plain-language courses and live classes across career skills, business, academics, and personal finance. Powered by F2 Fintech.",
     type: "website",
     locale: "en_IN",
     siteName: BRAND.name,

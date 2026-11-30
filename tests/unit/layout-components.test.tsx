@@ -21,7 +21,7 @@ describe("Phase 1 Brand & Layout components", () => {
   it("renders SiteFooter with F2 attribution and mandatory financial education disclaimer", () => {
     render(<SiteFooter />);
     expect(
-      screen.getByText(/Usool School provides financial education only, not investment, tax or legal advice\./i)
+      screen.getByText(/Usool School provides educational content only, not professional advice\./i)
     ).toBeInTheDocument();
     expect(screen.getAllByText("F2 Fintech").length).toBeGreaterThan(0);
   });

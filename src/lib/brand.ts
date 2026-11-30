@@ -1,6 +1,6 @@
 export const BRAND = {
   name: "Usool School",
-  tagline: "Practical financial principles for everyday India.",
+  tagline: "Learn anything. Grow everywhere.",
   poweredByLabel: "Powered by",
   parentName: "F2 Fintech",
   parentUrl: "https://f2fintech.com",
@@ -10,9 +10,9 @@ export const BRAND = {
   primaryHex: "#1d2ebd",
   navyHex: "#0f1c6b",
   disclaimer:
-    "Usool School provides financial education only, not investment, tax or legal advice.",
+    "Usool School provides educational content only, not professional advice.",
   disclaimerHi:
-    "उसूल स्कूल केवल वित्तीय शिक्षा प्रदान करता है, निवेश, कर या कानूनी सलाह नहीं।",
+    "उसूल स्कूल केवल शैक्षिक सामग्री प्रदान करता है, न कि पेशेवर सलाह।",
   logos: {
     f2Light: "/brand/f2-logo-light.webp",
     f2Dark: "/brand/f2-logo-dark.webp",

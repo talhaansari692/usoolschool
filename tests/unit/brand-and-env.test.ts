@@ -12,7 +12,7 @@ describe("Brand & Env configuration", () => {
     expect(BRAND.primaryHex).toBe("#1d2ebd");
     expect(BRAND.parentName).toBe("F2 Fintech");
     expect(BRAND.disclaimer).toBe(
-      "Usool School provides financial education only, not investment, tax or legal advice."
+      "Usool School provides educational content only, not professional advice."
     );
   });
 

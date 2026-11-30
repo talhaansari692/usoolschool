@@ -8,39 +8,48 @@ describe("Interactive Home Showcase, Hero Carousel & Animations", () => {
   it("advances HeroBannerCarousel slides with controls and omits Powered by F2 Fintech inside the banner", async () => {
     render(<HeroBannerCarousel />);
     expect(
-      screen.getByText(/Loan, EMI & Interest Literacy/i)
+      screen.getByRole("heading", {
+        name: /Learn practical skills for career, business & life/i,
+      })
     ).toBeInTheDocument();
     expect(screen.queryByText(/Powered by/i)).not.toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("tab", { name: /Slide 2: Classroom/i })
+      screen.getByRole("tab", { name: /Slide 2: Career & Tech Skills/i })
     );
     expect(
-      await screen.findByText(/Financial Education for India/i)
+      await screen.findByRole("heading", {
+        name: /Build real-world skills that move you ahead/i,
+      })
     ).toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("tab", { name: /Slide 4: Local Business/i })
+      screen.getByRole("tab", { name: /Slide 4: Personal Finance/i })
     );
     expect(
-      await screen.findByText(/MSME & Shop Finance/i)
+      await screen.findByRole("heading", {
+        name: /Understand money, loans & credit with clarity/i,
+      })
     ).toBeInTheDocument();
   });
 
-  it("switches InteractiveHeroPreview tabs smoothly between EMI, CIBIL, and Prepay", async () => {
+  it("switches InteractiveHeroPreview tabs smoothly across Skills, Business, Academics, and Finance", async () => {
     render(<InteractiveHeroPreview />);
+    expect(screen.getByText(/Career & Tech Skills/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: /business/i }));
     expect(
-      screen.getByText(/₹5,00,000 loan · 12% p\.a\./i)
+      await screen.findByText(/Business & Startups/i)
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: /cibil/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /academics/i }));
     expect(
-      await screen.findByText("Credit score habits")
+      await screen.findByText(/Academic Foundations/i)
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: /prepay/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /finance/i }));
     expect(
-      await screen.findByText("Close loans faster")
+      await screen.findByText(/Money & Financial Literacy/i)
     ).toBeInTheDocument();
   });
 

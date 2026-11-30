@@ -14,8 +14,8 @@ export function SiteFooter() {
           <div className="space-y-4 lg:col-span-2">
             <UsoolWordmark />
             <p className="max-w-sm text-sm leading-relaxed text-[var(--ink-muted)]">
-              Practical, jargon-free financial education built for Indian
-              students, salaried professionals, and small business owners.
+              Practical, jargon-free learning across skills, business,
+              academics, and finance — built for learners across India.
             </p>
             <div className="pt-1">
               <PoweredByF2 />
@@ -46,14 +46,14 @@ export function SiteFooter() {
 
         <div
           role="note"
-          aria-label="Financial education disclaimer"
+          aria-label="Educational disclaimer"
           className="mt-10 flex items-start gap-3 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-bg)] p-4 text-xs text-[var(--warning)]"
         >
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p className="leading-relaxed">
             <strong className="font-semibold">Educational Disclaimer:</strong>{" "}
-            {BRAND.disclaimer} We do not guarantee investment returns or offer
-            personalised financial advisory.
+            {BRAND.disclaimer} Content is designed for skill-building and general
+            learning.
           </p>
         </div>
 
