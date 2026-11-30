@@ -59,6 +59,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  colorScheme: "light",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: BRAND.primaryHex },
     { media: "(prefers-color-scheme: dark)", color: BRAND.navyHex },
@@ -90,11 +91,8 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${poppins.variable} ${dmSans.variable}`}
     >
-      <head>
-        <meta name="color-scheme" content="light" />
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
       <body className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <MotionProvider>
           <ScrollProgressBar />
           <a
