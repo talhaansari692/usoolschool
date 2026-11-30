@@ -6,7 +6,8 @@ export const BRAND = {
   parentUrl: "https://f2fintech.com",
   supportEmail: "support@usoolschool.in",
   supportPhone: "+91 88106 00135",
-  address: "A-25, M-1 Arv Park, A-Block, Sector 63, Noida, UP 201301",
+  address:
+    "Second Floor, Office 201, C-127, AGS Park, C Block, Sector 63, Noida, Uttar Pradesh 201301",
   primaryHex: "#1d2ebd",
   navyHex: "#0f1c6b",
   disclaimer:
