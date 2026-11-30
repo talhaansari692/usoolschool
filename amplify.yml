@@ -3,6 +3,10 @@ frontend:
   phases:
     preBuild:
       commands:
+        - node -v
+        - nvm install 24
+        - nvm use 24
+        - node -v
         - corepack enable
         - corepack prepare pnpm@12.15.0 --activate || npm install -g pnpm@12.15.0
         - pnpm install --frozen-lockfile
