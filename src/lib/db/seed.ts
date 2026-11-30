@@ -1,0 +1,94 @@
+import "dotenv/config";
+import { connectToDatabase } from "./mongoose";
+import { CourseModel } from "./models/course";
+import { LiveClassModel } from "./models/engagement";
+import { UserModel } from "./models/user";
+import { SEED_COURSES, SEED_LIVE_CLASSES } from "@/lib/catalog/courses";
+
+export async function seedDatabase() {
+  await connectToDatabase();
+
+  for (const course of SEED_COURSES) {
+    await CourseModel.findOneAndUpdate(
+      { slug: course.slug },
+      {
+        $set: {
+          ...course,
+          status: "PUBLISHED",
+          publishedAt: new Date(),
+        },
+      },
+      { upsert: true, new: true }
+    );
+  }
+
+  for (const session of SEED_LIVE_CLASSES) {
+    await LiveClassModel.findOneAndUpdate(
+      { slug: session.slug },
+      {
+        $set: {
+          slug: session.slug,
+          titleEn: session.titleEn,
+          description: session.description,
+          hostName: session.hostName,
+          hostRole: session.hostRole,
+          startsAt: new Date(session.startsAtIso),
+          durationMin: session.durationMin,
+          capacity: session.capacity,
+          isFree: session.isFree,
+          pricePaise: session.pricePaise,
+          topicTag: session.topicTag,
+          status: "SCHEDULED",
+        },
+      },
+      { upsert: true, new: true }
+    );
+  }
+
+  await UserModel.findOneAndUpdate(
+    { email: "admin@usoolschool.in" },
+    {
+      $setOnInsert: {
+        email: "admin@usoolschool.in",
+        name: "Usool Admin",
+        role: "ADMIN",
+        preferredLanguage: "EN",
+        onboardingCompleted: true,
+        onboardingStep: 4,
+      },
+    },
+    { upsert: true }
+  );
+
+  await UserModel.findOneAndUpdate(
+    { email: "instructor@usoolschool.in" },
+    {
+      $setOnInsert: {
+        email: "instructor@usoolschool.in",
+        name: "Ananya Deshmukh",
+        role: "INSTRUCTOR",
+        preferredLanguage: "EN",
+        onboardingCompleted: true,
+        onboardingStep: 4,
+      },
+    },
+    { upsert: true }
+  );
+}
+
+const isDirectExecution =
+  typeof process !== "undefined" &&
+  process.argv[1] &&
+  process.argv[1].endsWith("seed.ts");
+
+if (isDirectExecution) {
+  seedDatabase()
+    .then(() => {
+      console.log("Seeded Usool School MongoDB collections successfully.");
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error("Failed to seed database:", err);
+      process.exit(1);
+    });
+}
