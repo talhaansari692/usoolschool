@@ -5,6 +5,7 @@ import { OtpTokenModel } from "@/lib/db/models/otp-token";
 import { UserModel } from "@/lib/db/models/user";
 import { verifyOtpHash } from "@/lib/auth/otp";
 import { setSessionCookie } from "@/lib/auth/session";
+import { getServerEnv } from "@/lib/env";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp, jsonError, verifySameOrigin } from "@/lib/security/http";
 import { logger } from "@/lib/logger";
@@ -87,12 +88,18 @@ export async function POST(req: NextRequest) {
     tokenDoc.consumed = true;
     await tokenDoc.save();
 
+    const adminList = (getServerEnv().ADMIN_EMAILS ?? "")
+      .split(",")
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean);
+    const shouldBeAdmin = adminList.includes(email);
+
     let user = await UserModel.findOne({ email });
     if (!user) {
       user = await UserModel.create({
         email,
         name: parsed.data.name,
-        role: "LEARNER",
+        role: shouldBeAdmin ? "ADMIN" : "LEARNER",
         emailVerifiedAt: new Date(),
         preferredLanguage: "EN",
         onboardingCompleted: false,
@@ -100,6 +107,10 @@ export async function POST(req: NextRequest) {
       });
     } else {
       let dirty = false;
+      if (shouldBeAdmin && user.role !== "ADMIN") {
+        user.role = "ADMIN";
+        dirty = true;
+      }
       if (!user.emailVerifiedAt) {
         user.emailVerifiedAt = new Date();
         dirty = true;

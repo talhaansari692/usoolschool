@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 export const metadata: Metadata = {
   title: "About Usool School",
   description:
-    "Why F2 Fintech built Usool School to bring plain-language financial principles to Indian learners.",
+    "Why F2 Fintech built Usool School to bring plain-language, practical education across skills, business, academics, and finance to learners across India.",
 };
 
 export default function AboutPage() {
@@ -19,9 +19,10 @@ export default function AboutPage() {
           &ldquo;Usool&rdquo; means principles.
         </h1>
         <p className="text-base leading-relaxed text-[var(--ink-secondary)]">
-          Usool School is a financial education platform for Indian learners —
-          students, salaried earners, and small business owners — created and
-          powered by F2 Fintech.
+          Usool School is a multi-category learning platform for Indian learners
+          — covering career &amp; tech skills, business &amp; MSME growth,
+          academics, and everyday personal finance — built and powered by F2
+          Fintech.
         </p>
         <PoweredByF2 />
       </div>
@@ -32,14 +33,14 @@ export default function AboutPage() {
         </CardHeader>
         <CardContent className="space-y-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
           <p>
-            Most financial mistakes happen not because people are careless, but
-            because important terms — reducing-balance interest, Key Fact
-            Statements, health policy sub-limits, or Form 16 reconciliation —
-            are rarely explained simply.
+            Real progress comes when strong foundations meet clear explanations
+            — whether you are mastering workplace communication and Excel,
+            improving academic study habits, running a local business, or
+            reading a loan Key Fact Statement cleanly.
           </p>
           <p>
-            {BRAND.disclaimer} We never promise returns or push products inside
-            lessons.
+            {BRAND.disclaimer} We focus strictly on clarity, structured
+            lessons, and verifiable learning outcomes.
           </p>
         </CardContent>
       </Card>

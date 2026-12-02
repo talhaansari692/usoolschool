@@ -15,12 +15,18 @@ const serverEnvSchema = z.object({
   STORAGE_PROVIDER: z.enum(["r2", "s3"]).default("r2"),
   JOBS_PROVIDER: z.enum(["bullmq", "inngest"]).default("bullmq"),
   MESSAGING_PROVIDER: z.enum(["console", "msg91", "gupshup", "twilio"]).default("console"),
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_SECURE: z.enum(["true", "false"]).optional(),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default("Usool School <noreply@usoolschool.in>"),
   RAZORPAY_KEY_ID: z.string().optional(),
   RAZORPAY_KEY_SECRET: z.string().optional(),
   RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
   COMPANY_LEGAL_NAME: z.string().default("F2 Fintech Private Limited"),
+  ADMIN_EMAILS: z.string().optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

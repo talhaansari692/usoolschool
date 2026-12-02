@@ -61,17 +61,17 @@ describe("Onboarding Assessment & Recommendations", () => {
       q2: "a",
       q3: "c",
       q4: "a",
-      q5: "a",
+      q5: "b",
     });
     expect(high.score).toBe(5);
     expect(high.level).toBe("INTERMEDIATE");
   });
 
-  it("recommends matching Indian courses and formats rupee pricing cleanly", () => {
-    const recs = recommendCoursesForProfile(["improve-credit", "msme-cashflow"]);
+  it("recommends matching multi-category courses and formats rupee pricing cleanly", () => {
+    const recs = recommendCoursesForProfile(["career-skills", "study-systems"]);
     const slugs = recs.map((c) => c.slug);
-    expect(slugs).toContain("understanding-credit-score-and-loans");
-    expect(slugs).toContain("business-finance-for-msmes");
+    expect(slugs).toContain("workplace-communication-and-excel");
+    expect(slugs).toContain("concept-clarity-study-systems");
 
     expect(formatRupeesFromPaise(0)).toBe("Free");
     expect(formatRupeesFromPaise(49900)).toBe("₹499");

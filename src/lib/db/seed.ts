@@ -1,12 +1,26 @@
-import "dotenv/config";
 import { connectToDatabase } from "./mongoose";
+import { CategoryModel } from "./models/category";
 import { CourseModel } from "./models/course";
+import { InstructorModel } from "./models/instructor";
 import { LiveClassModel } from "./models/engagement";
 import { UserModel } from "./models/user";
-import { SEED_COURSES, SEED_LIVE_CLASSES } from "@/lib/catalog/courses";
+import {
+  SEED_CATEGORIES,
+  SEED_COURSES,
+  SEED_INSTRUCTORS,
+  SEED_LIVE_CLASSES,
+} from "@/lib/catalog/courses";
 
 export async function seedDatabase() {
   await connectToDatabase();
+
+  for (const category of SEED_CATEGORIES) {
+    await CategoryModel.findOneAndUpdate(
+      { slug: category.slug },
+      { $set: { ...category } },
+      { upsert: true, new: true }
+    );
+  }
 
   for (const course of SEED_COURSES) {
     await CourseModel.findOneAndUpdate(
@@ -18,6 +32,14 @@ export async function seedDatabase() {
           publishedAt: new Date(),
         },
       },
+      { upsert: true, new: true }
+    );
+  }
+
+  for (const instructor of SEED_INSTRUCTORS) {
+    await InstructorModel.findOneAndUpdate(
+      { slug: instructor.slug },
+      { $set: { ...instructor } },
       { upsert: true, new: true }
     );
   }

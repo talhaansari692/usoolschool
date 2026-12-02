@@ -15,8 +15,8 @@ frontend:
         - rm -rf .next
         - export NODE_ENV=production
         - |
-          env | grep -E '^(DATABASE_URL|AUTH_SECRET|OTP_HMAC_SECRET|OTP_TTL_MINUTES|RESEND_API_KEY|EMAIL_FROM|NEXT_PUBLIC_|RAZORPAY_|COMPANY_|VOD_PROVIDER|MUX_|BUNNY_|LIVE_PROVIDER|LIVEKIT_|HMS_|STORAGE_|MESSAGING_|MSG91_|JOBS_PROVIDER|REDIS_URL|SENTRY_)=' >> .env.production || true
-        - NODE_ENV=production pnpm build
+          env | grep -E '^(DATABASE_URL|AUTH_SECRET|OTP_HMAC_SECRET|OTP_TTL_MINUTES|ADMIN_EMAILS|SMTP_|RESEND_API_KEY|EMAIL_FROM|NEXT_PUBLIC_|RAZORPAY_|COMPANY_|VOD_PROVIDER|MUX_|BUNNY_|LIVE_PROVIDER|LIVEKIT_|HMS_|STORAGE_|MESSAGING_|MSG91_|JOBS_PROVIDER|REDIS_URL|SENTRY_)=' >> .env.production || true
+        - pnpm build
   artifacts:
     baseDirectory: .next
     files:

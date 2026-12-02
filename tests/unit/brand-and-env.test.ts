@@ -23,6 +23,7 @@ describe("Brand & Env configuration", () => {
     expect(env.LIVE_PROVIDER).toBe("livekit");
     expect(env.STORAGE_PROVIDER).toBe("r2");
     expect(env.JOBS_PROVIDER).toBe("bullmq");
+    expect(env.SMTP_PORT).toBe(587);
   });
 
   it("merges Tailwind classes cleanly with cn()", () => {

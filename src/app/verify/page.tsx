@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ShieldCheck } from "lucide-react";
 import { PoweredByF2 } from "@/components/brand/powered-by-f2";
+import { VerifyCertificateLookup } from "@/components/public/verify-certificate-client";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -21,15 +22,12 @@ export default function VerifyIndexPage() {
             Verify an Usool School certificate
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4 text-sm text-[var(--ink-secondary)]">
+        <CardContent className="space-y-5 text-sm text-[var(--ink-secondary)]">
           <p>
-            Every certificate generated upon completing a course carries a
-            unique QR link pointing to{" "}
-            <code className="rounded bg-[var(--bg-surface-muted)] px-1.5 py-0.5 text-xs">
-              /verify/[certificate-id]
-            </code>
-            .
+            Enter a certificate ID below or scan the QR code printed on the
+            learner&apos;s completion certificate.
           </p>
+          <VerifyCertificateLookup />
           <PoweredByF2 size="sm" />
         </CardContent>
       </Card>

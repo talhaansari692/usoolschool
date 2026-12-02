@@ -13,6 +13,8 @@ export interface ILessonItem {
   durationMin: number;
   isFreePreview: boolean;
   summaryEn: string;
+  videoUrl?: string;
+  articleBody?: string;
 }
 
 export interface IModuleItem {
@@ -68,6 +70,8 @@ const LessonSchema = new Schema<ILessonItem>(
     durationMin: { type: Number, default: 10 },
     isFreePreview: { type: Boolean, default: false },
     summaryEn: { type: String, required: true },
+    videoUrl: { type: String, trim: true },
+    articleBody: { type: String },
   },
   { _id: false }
 );

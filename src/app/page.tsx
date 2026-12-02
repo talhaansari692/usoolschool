@@ -6,26 +6,47 @@ import {
   Briefcase,
   Calendar,
   Clock,
+  Code,
   DollarSign,
   GraduationCap,
   Layers,
+  MapPin,
+  Sparkles,
+  Star,
   Users,
   Video,
 } from "lucide-react";
 import { SEED_FAQS, formatRupeesFromPaise } from "@/lib/catalog/courses";
 import {
+  getActiveCategories,
+  getActiveInstructors,
   getPublishedCourses,
   getUpcomingLiveClasses,
 } from "@/lib/catalog/repository";
+import type { CategoryIcon } from "@/lib/db/models/category";
 import { PoweredByF2 } from "@/components/brand/powered-by-f2";
 import { RevealBlock } from "@/components/motion/motion-primitives";
 import { CourseCard } from "@/components/public/course-card";
 import { FaqAccordion } from "@/components/public/faq-accordion";
 import { HeroBannerCarousel } from "@/components/public/hero-banner-carousel";
+import { InstructorAvatar } from "@/components/public/instructor-avatar";
 import { NewsletterForm } from "@/components/public/newsletter-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+export const dynamic = "force-dynamic";
+
+const CATEGORY_ICON_MAP: Record<CategoryIcon, typeof BookOpen> = {
+  Briefcase,
+  BookOpen,
+  GraduationCap,
+  DollarSign,
+  Code,
+  Layers,
+  Video,
+  Sparkles,
+};
 
 const PLATFORM_HIGHLIGHTS = [
   {
@@ -50,33 +71,6 @@ const PLATFORM_HIGHLIGHTS = [
   },
 ] as const;
 
-const LEARNING_CATEGORIES = [
-  {
-    icon: Briefcase,
-    title: "Career & Tech Skills",
-    description: "Communication, productivity, and practical workplace tools.",
-    href: "/courses",
-  },
-  {
-    icon: BookOpen,
-    title: "Business & Startups",
-    description: "Operations, GST, cash flow, and small business growth.",
-    href: "/courses",
-  },
-  {
-    icon: GraduationCap,
-    title: "Academics & Foundations",
-    description: "Clear concept mastery with structured lessons and quizzes.",
-    href: "/courses",
-  },
-  {
-    icon: DollarSign,
-    title: "Personal Finance",
-    description: "Budgeting, CIBIL scores, loans, and everyday money habits.",
-    href: "/courses",
-  },
-] as const;
-
 const HOW_IT_WORKS = [
   {
     step: "01",
@@ -86,19 +80,22 @@ const HOW_IT_WORKS = [
   {
     step: "02",
     title: "Pick any category",
-    description: "Choose short video courses across skills, business, academics, or finance.",
+    description:
+      "Choose short video courses across skills, business, academics, or finance.",
   },
   {
     step: "03",
     title: "Join live Q&A & certify",
-    description: "Clear your doubts live and earn a QR-verified certificate.",
+    description: "Clear your doubts live and earn a verified certificate.",
   },
 ] as const;
 
 export default async function HomePage() {
-  const [courses, liveClasses] = await Promise.all([
+  const [categories, courses, liveClasses, instructors] = await Promise.all([
+    getActiveCategories(),
     getPublishedCourses(),
     getUpcomingLiveClasses(),
+    getActiveInstructors(),
   ]);
 
   const faqSchema = {
@@ -118,37 +115,36 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      {/* 1. Hero Carousel */}
-      <HeroBannerCarousel />
+      {/* 1. Clean Hero + AI Interest Course Finder */}
+      <HeroBannerCarousel courses={courses} categories={categories} />
 
       {/* 2. Quick Highlights */}
       <section className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 py-6 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:gap-6 lg:px-8">
-          {PLATFORM_HIGHLIGHTS.map((item) => {
+          {PLATFORM_HIGHLIGHTS.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <div
-                key={item.title}
-                className="flex min-w-0 items-start gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4"
-              >
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-surface)] text-[var(--primary)]">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-[var(--ink-primary)]">
-                    {item.title}
-                  </p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[var(--ink-muted)]">
-                    {item.sub}
-                  </p>
+              <RevealBlock key={item.title} delay={idx * 0.05} className="h-full">
+                <div className="flex h-full min-w-0 items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-surface)] text-[var(--primary)]">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[var(--ink-primary)]">
+                      {item.title}
+                    </p>
+                    <p className="mt-0.5 text-xs leading-snug text-[var(--ink-muted)]">
+                      {item.sub}
+                    </p>
+                  </div>
                 </div>
-              </div>
+              </RevealBlock>
             );
           })}
         </div>
       </section>
 
-      {/* 3. Learning Categories */}
+      {/* 3. Dynamic Learning Categories */}
       <section className="mx-auto max-w-7xl px-4 pt-12 pb-6 sm:px-6 lg:px-8">
         <RevealBlock className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="min-w-0">
@@ -160,33 +156,49 @@ export default async function HomePage() {
               One platform for skills, business, academics, and everyday money knowledge.
             </p>
           </div>
+          <Link
+            href="/courses"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--primary)] hover:underline"
+          >
+            All {categories.length} categories
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </RevealBlock>
 
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {LEARNING_CATEGORIES.map((cat) => {
-            const Icon = cat.icon;
+          {categories.slice(0, 8).map((cat, idx) => {
+            const Icon = CATEGORY_ICON_MAP[cat.iconName] ?? BookOpen;
             return (
-              <Link
-                key={cat.title}
-                href={cat.href}
-                className="group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--primary)]/40 hover:shadow-md"
-              >
-                <div>
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-surface)] text-[var(--primary)]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+              <RevealBlock key={cat.slug} delay={idx * 0.04} className="h-full">
+                <Link
+                  href={`/courses?category=${encodeURIComponent(cat.slug)}`}
+                  className="group flex h-full flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--primary)]/40 hover:shadow-md"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-surface)] text-[var(--primary)]">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <Badge variant="outline" className="text-[10px]">
+                        {cat.typeLabel || cat.type}
+                      </Badge>
+                    </div>
+                    <h3 className="mt-4 font-[family-name:var(--font-heading)] text-base font-bold text-[var(--ink-primary)] group-hover:text-[var(--primary)]">
+                      {cat.nameEn}
+                    </h3>
+                    <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                      {cat.description}
+                    </p>
+                  </div>
+                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)]">
+                    View courses
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </span>
-                  <h3 className="mt-4 font-[family-name:var(--font-heading)] text-base font-bold text-[var(--ink-primary)] group-hover:text-[var(--primary)]">
-                    {cat.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    {cat.description}
-                  </p>
-                </div>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)]">
-                  View courses
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                </span>
-              </Link>
+                </Link>
+              </RevealBlock>
             );
           })}
         </div>
@@ -214,14 +226,90 @@ export default async function HomePage() {
 
         <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {courses.slice(0, 6).map((course, idx) => (
-            <RevealBlock key={course.slug} delay={idx * 0.04}>
+            <RevealBlock key={course.slug} delay={idx * 0.05} className="h-full">
               <CourseCard course={course} />
             </RevealBlock>
           ))}
         </div>
       </section>
 
-      {/* 5. How It Works */}
+      {/* 5. Meet Our Instructors (Database-backed) */}
+      {instructors.length > 0 && (
+        <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-12 sm:py-14">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <RevealBlock className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <Badge>Instructors</Badge>
+                <h2 className="mt-2 font-[family-name:var(--font-heading)] text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
+                  Learn from practitioners across fields
+                </h2>
+                <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+                  Industry educators teaching skills, AI productivity, academics, business, and finance.
+                </p>
+              </div>
+              <Link
+                href="/instructors"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--primary)] hover:underline"
+              >
+                Meet all {instructors.length} instructors
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </RevealBlock>
+
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {instructors.slice(0, 6).map((instructor, idx) => (
+                <RevealBlock key={instructor.slug} delay={idx * 0.05} className="h-full">
+                  <Card className="flex h-full flex-col justify-between bg-[var(--bg-canvas)]">
+                    <CardHeader className="space-y-3 p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <InstructorAvatar
+                            name={instructor.name}
+                            photoUrl={instructor.photoUrl}
+                          />
+                          <div className="min-w-0">
+                            <CardTitle className="truncate text-base">
+                              {instructor.name}
+                            </CardTitle>
+                            <p className="truncate text-xs text-[var(--ink-muted)]">
+                              {instructor.role}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--bg-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--ink-primary)]">
+                          <Star
+                            className="h-3 w-3 fill-amber-400 text-amber-400"
+                            aria-hidden="true"
+                          />
+                          {instructor.rating.toFixed(1)}
+                        </span>
+                      </div>
+                      <Badge className="w-fit">{instructor.specialty}</Badge>
+                    </CardHeader>
+                    <CardContent className="space-y-3 p-5 pt-0 text-xs">
+                      <p className="line-clamp-3 leading-relaxed text-[var(--ink-secondary)]">
+                        {instructor.bio}
+                      </p>
+                      <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-[var(--ink-muted)]">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                          {instructor.city}
+                        </span>
+                        <span className="font-semibold text-[var(--primary)]">
+                          {instructor.coursesCount}{" "}
+                          {instructor.coursesCount === 1 ? "course" : "courses"}
+                        </span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </RevealBlock>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 6. How It Works */}
       <section className="border-y border-[var(--border-subtle)] bg-[var(--bg-surface)] py-12 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <RevealBlock className="text-center">
@@ -251,7 +339,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 6. Upcoming Live Sessions */}
+      {/* 7. Upcoming Live Sessions */}
       {liveClasses.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
           <RevealBlock className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -305,7 +393,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 7. CTA + Newsletter */}
+      {/* 8. CTA + Newsletter */}
       <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
         <RevealBlock className="grid gap-6 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
           <div className="min-w-0 space-y-3 lg:col-span-7">
@@ -334,7 +422,7 @@ export default async function HomePage() {
         </RevealBlock>
       </section>
 
-      {/* 8. FAQ */}
+      {/* 9. FAQ */}
       <section className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 lg:px-8">
         <RevealBlock className="mb-6 text-center">
           <Badge>FAQ</Badge>

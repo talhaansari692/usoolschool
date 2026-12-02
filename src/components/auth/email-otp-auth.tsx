@@ -89,6 +89,9 @@ export function EmailOtpAuth() {
         return;
       }
 
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("usool-auth-changed"));
+      }
       router.push(completed ? "/dashboard" : "/onboarding");
       router.refresh();
     } catch {
@@ -113,6 +116,9 @@ export function EmailOtpAuth() {
       if (!res.ok) {
         setError(data.error ?? "Could not save your name.");
         return;
+      }
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("usool-auth-changed"));
       }
       router.push(onboardingDone ? "/dashboard" : "/onboarding");
       router.refresh();
