@@ -17,7 +17,7 @@ import {
 export const metadata: Metadata = {
   title: "Live Classes Calendar",
   description:
-    "Join upcoming live Q&A workshops on CIBIL scores, salaried taxes, and MSME cash flow.",
+    "Join upcoming live Q&A workshops across career skills, AI productivity, academics, business, and finance.",
 };
 
 export default async function LiveClassesPage() {

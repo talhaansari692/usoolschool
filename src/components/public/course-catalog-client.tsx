@@ -2,17 +2,21 @@
 
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import type { CatalogCourse } from "@/lib/catalog/courses";
+import type { CatalogCategory, CatalogCourse } from "@/lib/catalog/courses";
 import { CourseCard } from "@/components/public/course-card";
 import { Button } from "@/components/ui/button";
 
 export function CourseCatalogClient({
   courses,
+  categories: availableCategories,
+  initialCategory = "all",
 }: {
   courses: CatalogCourse[];
+  categories?: CatalogCategory[];
+  initialCategory?: string;
 }) {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("all");
+  const [category, setCategory] = useState(initialCategory || "all");
   const [level, setLevel] = useState("ALL");
   const [priceFilter, setPriceFilter] = useState<"ALL" | "FREE" | "PAID">(
     "ALL"
@@ -23,11 +27,16 @@ export function CourseCatalogClient({
 
   const categories = useMemo(() => {
     const map = new Map<string, string>();
+    for (const cat of availableCategories ?? []) {
+      map.set(cat.slug, cat.nameEn);
+    }
     for (const course of courses) {
-      map.set(course.categorySlug, course.categoryNameEn);
+      if (!map.has(course.categorySlug)) {
+        map.set(course.categorySlug, course.categoryNameEn);
+      }
     }
     return Array.from(map.entries());
-  }, [courses]);
+  }, [availableCategories, courses]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -41,6 +50,7 @@ export function CourseCatalogClient({
         c.titleEn.toLowerCase().includes(q) ||
         c.subtitleEn.toLowerCase().includes(q) ||
         c.descriptionEn.toLowerCase().includes(q) ||
+        c.categoryNameEn.toLowerCase().includes(q) ||
         c.tags.some((t) => t.toLowerCase().includes(q))
       );
     });
@@ -66,7 +76,7 @@ export function CourseCatalogClient({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search CIBIL, SIP, ITR, GST, budgeting..."
+            placeholder="Search Excel, AI, study skills, CIBIL, GST..."
             aria-label="Search courses"
             className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] pr-3 pl-9 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
           />
@@ -78,7 +88,7 @@ export function CourseCatalogClient({
           onChange={(e) => setCategory(e.target.value)}
           className="h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm text-[var(--ink-primary)]"
         >
-          <option value="all">All topics</option>
+          <option value="all">All categories</option>
           {categories.map(([slug, label]) => (
             <option key={slug} value={slug}>
               {label}
@@ -139,7 +149,7 @@ export function CourseCatalogClient({
             No courses match your filters
           </p>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
-            Try clearing your search term or selecting all topics.
+            Try clearing your search term or selecting all categories.
           </p>
           <Button
             type="button"

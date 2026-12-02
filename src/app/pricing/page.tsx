@@ -15,7 +15,7 @@ import {
 export const metadata: Metadata = {
   title: "Pricing & Plans",
   description:
-    "Simple rupee pricing with free foundational courses and pay-per-course GST invoices.",
+    "Simple rupee pricing with free foundational courses across every category and pay-per-course access.",
 };
 
 const TIERS = [
@@ -23,11 +23,11 @@ const TIERS = [
     name: "Free Foundations",
     price: "₹0",
     description:
-      "Start with Money Basics and Insurance Made Simple — free for every learner in India.",
+      "Start with free introductory courses across Career Skills, Study Systems, Budgeting, and Insurance.",
     features: [
       "Full access to free courses",
-      "Free live Q&A clinics",
-      "Printable rupee budget & claim checklists",
+      "Free live Q&A sessions",
+      "Downloadable checklists & study sheets",
       "Completion certificate with QR verification",
     ],
     cta: "Start free",
@@ -35,15 +35,15 @@ const TIERS = [
     highlighted: false,
   },
   {
-    name: "Individual Courses",
+    name: "Specialized Courses",
     price: "₹499 – ₹999",
     description:
-      "One-time purchase per specialized course on Credit & Loans, Investing 101, Salaried Tax, or MSME Finance.",
+      "One-time purchase per specialized course across AI Productivity, Business, Academics, or Personal Finance.",
     features: [
       "Lifetime self-paced lesson access",
       "Downloadable worksheets & templates",
-      "Module quizzes & Q&A discussion",
-      "GST-compliant invoice PDF via Razorpay",
+      "Module quizzes & live Q&A support",
+      "Verified completion certificate",
     ],
     cta: "Browse paid courses",
     href: "/courses",
@@ -60,7 +60,7 @@ export default function PricingPage() {
           Pay only for the courses you need
         </h1>
         <p className="mt-2 text-sm text-[var(--ink-muted)] sm:text-base">
-          No hidden auto-renewals. Essential money basics stay free for
+          No hidden auto-renewals. Essential foundation courses stay free for
           everyone.
         </p>
       </div>

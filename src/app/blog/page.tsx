@@ -13,30 +13,30 @@ import {
 export const metadata: Metadata = {
   title: "Articles",
   description:
-    "Plain-language guides on budgeting, CIBIL reports, tax regimes, and MSME cash flow.",
+    "Plain-language guides on workplace communication, smart study systems, business operations, and personal finance.",
 };
 
 const STARTER_GUIDES = [
   {
-    title: "How to read your CIBIL report in 10 minutes",
+    title: "Writing crisp workplace emails people read in 30 seconds",
     summary:
-      "What DPD codes, credit utilization under 30%, and hard enquiries mean in plain English.",
+      "Use the Context-Action-Deadline structure to simplify everyday updates and team communication.",
+    courseHref: "/courses/workplace-communication-and-excel",
+    tag: "Career & Tech Skills",
+  },
+  {
+    title: "Why passive re-reading fails and active recall works",
+    summary:
+      "Build simple 1-3-7 day revision loops for exams, certifications, and tough technical subjects.",
+    courseHref: "/courses/concept-clarity-study-systems",
+    tag: "Academics & Study",
+  },
+  {
+    title: "How to read your CIBIL report & loan terms clearly",
+    summary:
+      "Understand DPD codes, credit utilization under 30%, and reducing-balance EMI math.",
     courseHref: "/courses/understanding-credit-score-and-loans",
-    tag: "Credit & Loans",
-  },
-  {
-    title: "Old vs. New Tax Regime: checking your break-even point",
-    summary:
-      "When HRA and 80C deductions actually outweigh the lower New Regime slab rates.",
-    courseHref: "/courses/tax-planning-for-salaried-people",
-    tag: "Taxes & ITR",
-  },
-  {
-    title: "Why profitable kirana & MSME shops still run short on cash",
-    summary:
-      "Separating owner drawings, credit sales, and GST input-credit timing.",
-    courseHref: "/courses/business-finance-for-msmes",
-    tag: "MSME Finance",
+    tag: "Personal Finance",
   },
 ] as const;
 

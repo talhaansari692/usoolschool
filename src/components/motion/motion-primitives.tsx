@@ -1,17 +1,24 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-// Lazy-load framer-motion only on client to avoid SSR dispatcher issues
-// with React 19 on certain Node.js versions (e.g. Amplify default Node 20)
-
+// Lazy-load framer-motion only on client when needed
 export function MotionProvider({ children }: { children: ReactNode }) {
-  const [MotionConfig, setMotionConfig] = useState<React.ComponentType<{ reducedMotion: string; children: ReactNode }> | null>(null);
+  const [MotionConfig, setMotionConfig] = useState<React.ComponentType<{
+    reducedMotion: string;
+    children: ReactNode;
+  }> | null>(null);
 
   useEffect(() => {
     import("framer-motion").then((m) => {
-      setMotionConfig(() => m.MotionConfig as unknown as React.ComponentType<{ reducedMotion: string; children: ReactNode }>);
+      setMotionConfig(
+        () =>
+          m.MotionConfig as unknown as React.ComponentType<{
+            reducedMotion: string;
+            children: ReactNode;
+          }>
+      );
     });
   }, []);
 
@@ -50,6 +57,10 @@ export function ScrollProgressBar() {
   );
 }
 
+/**
+ * GSAP + ScrollTrigger powered scroll reveal block.
+ * Dynamically imports GSAP inside useEffect so SSR builds stay clean.
+ */
 export function RevealBlock({
   children,
   className,
@@ -65,34 +76,55 @@ export function RevealBlock({
     const el = ref.current;
     if (!el) return;
 
-    // Stagger support via CSS custom property
-    if (delay) el.style.transitionDelay = `${delay}s`;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      el.style.opacity = "1";
+      el.style.transform = "translateY(0)";
+      return;
+    }
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          el.style.opacity = "1";
-          el.style.transform = "translateY(0)";
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12 }
+    let ctx: { revert: () => void } | null = null;
+    let active = true;
+
+    Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
+      ([gsapMod, stMod]) => {
+        if (!active || !ref.current) return;
+        const gsap = gsapMod.default || gsapMod.gsap;
+        const ScrollTrigger = stMod.ScrollTrigger;
+        gsap.registerPlugin(ScrollTrigger);
+
+        ctx = gsap.context(() => {
+          gsap.fromTo(
+            ref.current,
+            { opacity: 0, y: 24 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.65,
+              delay,
+              ease: "power3.out",
+              clearProps: "transform",
+              scrollTrigger: {
+                trigger: ref.current,
+                start: "top 88%",
+                once: true,
+              },
+            }
+          );
+        }, ref);
+      }
     );
 
-    observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      active = false;
+      ctx?.revert();
+    };
   }, [delay]);
 
   return (
-    <div
-      ref={ref}
-      className={className ? `min-w-0 ${className}` : "min-w-0"}
-      style={{
-        opacity: 0,
-        transform: "translateY(14px)",
-        transition: "opacity 0.4s cubic-bezier(0.22,1,0.36,1), transform 0.4s cubic-bezier(0.22,1,0.36,1)",
-      }}
-    >
+    <div ref={ref} className={className ? `min-w-0 ${className}` : "min-w-0"}>
       {children}
     </div>
   );

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { SEED_COURSES } from "@/lib/catalog/courses";
+import { SEED_CATEGORIES, SEED_COURSES } from "@/lib/catalog/courses";
 import { CourseCatalogClient } from "@/components/public/course-catalog-client";
 import { EmailOtpAuth } from "@/components/auth/email-otp-auth";
 
@@ -12,20 +12,41 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("Catalog & Email OTP Login UI", () => {
-  it("renders all 6 seeded courses and filters by search and free tier", () => {
-    render(<CourseCatalogClient courses={SEED_COURSES} />);
-    expect(screen.getByText(/Showing 6 of 6 courses/i)).toBeInTheDocument();
+  it("renders all seeded multi-category courses and filters by search, category, and free tier", () => {
+    const totalCount = SEED_COURSES.length;
+    const freeCount = SEED_COURSES.filter((c) => c.isFree).length;
+
+    render(
+      <CourseCatalogClient
+        courses={SEED_COURSES}
+        categories={SEED_CATEGORIES}
+      />
+    );
+    expect(
+      screen.getByText(new RegExp(`Showing ${totalCount} of ${totalCount} courses`, "i"))
+    ).toBeInTheDocument();
 
     const searchInput = screen.getByLabelText("Search courses");
     fireEvent.change(searchInput, { target: { value: "CIBIL" } });
     expect(
       screen.getByText("Understanding Credit Score and Loans")
     ).toBeInTheDocument();
-    expect(screen.getByText(/Showing 1 of 6 courses/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(new RegExp(`Showing 1 of ${totalCount} courses`, "i"))
+    ).toBeInTheDocument();
 
     fireEvent.change(searchInput, { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Free courses" }));
-    expect(screen.getByText(/Showing 2 of 6 courses/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(new RegExp(`Showing ${freeCount} of ${totalCount} courses`, "i"))
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "All pricing" }));
+    const categorySelect = screen.getByLabelText("Filter by category");
+    fireEvent.change(categorySelect, { target: { value: "career-tech-skills" } });
+    expect(
+      screen.getByText("Workplace Communication & Excel Essentials")
+    ).toBeInTheDocument();
   });
 
   it("renders Email OTP login card with Powered by F2 Fintech branding and no Google Auth", () => {

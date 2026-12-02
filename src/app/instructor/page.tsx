@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { loadConsoleData } from "@/lib/admin/load-console-data";
+import { AdminConsoleClient } from "@/components/admin/admin-console-client";
 
 export const metadata: Metadata = {
-  title: "Instructor Workspace",
+  title: "Instructor Studio",
+  description: "Create courses, add video lessons, and schedule live classes.",
 };
 
 export default async function InstructorPage() {
@@ -15,21 +16,21 @@ export default async function InstructorPage() {
     redirect("/dashboard");
   }
 
+  const data = await loadConsoleData(false);
+
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-12 sm:px-6 lg:px-8">
-      <Badge>Role: {user.role}</Badge>
-      <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold text-[var(--ink-primary)]">
-        Instructor Workspace
-      </h1>
-      <Card>
-        <CardHeader>
-          <CardTitle>Course Builder &amp; Live Class Controls</CardTitle>
-        </CardHeader>
-        <CardContent className="text-sm text-[var(--ink-secondary)]">
-          Role-verified access granted for {user.email}. Drag-and-drop course
-          builder, video uploads, and analytics arrive in Phases 4, 6, and 8.
-        </CardContent>
-      </Card>
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <AdminConsoleClient
+        userRole={user.role === "ADMIN" ? "INSTRUCTOR" : user.role}
+        userEmail={user.email}
+        initialDbConnected={data.dbConnected}
+        initialStats={data.stats}
+        initialCategories={data.categories}
+        initialCourses={data.courses}
+        initialLiveClasses={data.liveClasses}
+        initialUsers={data.users}
+        initialInquiries={data.inquiries}
+      />
     </div>
   );
 }

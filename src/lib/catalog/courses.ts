@@ -1,4 +1,17 @@
 import type { CourseLevel, IModuleItem } from "@/lib/db/models/course";
+import type { CategoryIcon, CategoryType } from "@/lib/db/models/category";
+
+export interface CatalogCategory {
+  slug: string;
+  nameEn: string;
+  nameHi?: string;
+  type: CategoryType;
+  typeLabel?: string;
+  description: string;
+  iconName: CategoryIcon;
+  order: number;
+  isActive: boolean;
+}
 
 export interface CatalogCourse {
   slug: string;
@@ -22,6 +35,97 @@ export interface CatalogCourse {
   modules: IModuleItem[];
 }
 
+export const SEED_CATEGORIES: CatalogCategory[] = [
+  {
+    slug: "career-tech-skills",
+    nameEn: "Career & Tech Skills",
+    nameHi: "करियर और टेक कौशल",
+    type: "SKILLS",
+    typeLabel: "Professional Skills",
+    description: "Communication, Excel, AI productivity, and practical workplace skills.",
+    iconName: "Briefcase",
+    order: 1,
+    isActive: true,
+  },
+  {
+    slug: "business-startups",
+    nameEn: "Business & Startups",
+    nameHi: "बिज़नेस और स्टार्टअप",
+    type: "BUSINESS",
+    typeLabel: "Entrepreneurship",
+    description: "Operations, GST compliance, working capital, and MSME growth.",
+    iconName: "BookOpen",
+    order: 2,
+    isActive: true,
+  },
+  {
+    slug: "academics-foundations",
+    nameEn: "Academics & Foundations",
+    nameHi: "अकादमिक और अध्ययन कौशल",
+    type: "ACADEMICS",
+    typeLabel: "Academic Learning",
+    description: "Structured concept clarity, active recall, and exam readiness.",
+    iconName: "GraduationCap",
+    order: 3,
+    isActive: true,
+  },
+  {
+    slug: "budgeting-saving",
+    nameEn: "Budgeting & Saving",
+    nameHi: "बजट और बचत",
+    type: "FINANCE",
+    typeLabel: "Personal Finance",
+    description: "Practical household cash flow, UPI habits, and emergency reserves.",
+    iconName: "DollarSign",
+    order: 4,
+    isActive: true,
+  },
+  {
+    slug: "credit-loans",
+    nameEn: "Credit & Loans",
+    nameHi: "क्रेडिट स्कोर और लोन",
+    type: "FINANCE",
+    typeLabel: "Personal Finance",
+    description: "CIBIL fundamentals, EMI math, and loan Key Fact Statements.",
+    iconName: "Layers",
+    order: 5,
+    isActive: true,
+  },
+  {
+    slug: "investing-basics",
+    nameEn: "Investing Basics",
+    nameHi: "निवेश के मूल सिद्धांत",
+    type: "FINANCE",
+    typeLabel: "Personal Finance",
+    description: "Inflation, compounding, EPF/PPF, and mutual fund factsheets.",
+    iconName: "Sparkles",
+    order: 6,
+    isActive: true,
+  },
+  {
+    slug: "taxes-compliance",
+    nameEn: "Taxes & Compliance",
+    nameHi: "टैक्स और रिटर्न",
+    type: "FINANCE",
+    typeLabel: "Compliance",
+    description: "Form 16, AIS reconciliation, and Old vs. New tax regimes.",
+    iconName: "Code",
+    order: 7,
+    isActive: true,
+  },
+  {
+    slug: "insurance-protection",
+    nameEn: "Insurance & Protection",
+    nameHi: "बीमा और सुरक्षा",
+    type: "FINANCE",
+    typeLabel: "Risk Protection",
+    description: "Term life cover and family health insurance fine print.",
+    iconName: "BookOpen",
+    order: 8,
+    isActive: true,
+  },
+];
+
 export interface CatalogLiveClass {
   slug: string;
   titleEn: string;
@@ -37,15 +141,215 @@ export interface CatalogLiveClass {
 }
 
 export interface CatalogInstructor {
+  slug: string;
   name: string;
   role: string;
   city: string;
   specialty: string;
+  categorySlug: string;
+  photoUrl?: string;
   bio: string;
   coursesCount: number;
+  rating: number;
+  order: number;
+  isActive: boolean;
 }
 
 export const SEED_COURSES: CatalogCourse[] = [
+  {
+    slug: "workplace-communication-and-excel",
+    titleEn: "Workplace Communication & Excel Essentials",
+    titleHi: "कार्यस्थल संवाद और एक्सेल की बुनियाद",
+    subtitleEn:
+      "Write crisp emails, present ideas clearly, and use practical spreadsheet formulas for everyday work.",
+    descriptionEn:
+      "Designed for college graduates and early-career professionals across India. Learn clear written communication, structured meeting updates, and essential Excel/Google Sheets formulas without getting lost in heavy theory.",
+    categorySlug: "career-tech-skills",
+    categoryNameEn: "Career & Tech Skills",
+    tags: ["excel", "communication", "career", "productivity", "workplace"],
+    level: "BEGINNER",
+    language: "EN",
+    pricePaise: 0,
+    isFree: true,
+    instructorName: "Meera Kulkarni",
+    instructorRole: "Curriculum & Skills Lead, Pune",
+    instructorBio:
+      "10+ years designing practical workplace readiness and structured problem-solving programs for Indian students and professionals.",
+    thumbnailAlt: "Students and professionals practicing communication and Excel skills",
+    outcomes: [
+      "Structure clear workplace emails and 2-minute project updates",
+      "Use SUMIFS, XLOOKUP/VLOOKUP, and pivot summaries confidently",
+      "Turn raw tables into clean weekly reports",
+      "Communicate numbers and decisions simply to managers and clients",
+    ],
+    totalDurationMin: 110,
+    modules: [
+      {
+        titleEn: "Module 1: Clear Workplace Writing & Updates",
+        order: 1,
+        unlockAfterDays: 0,
+        lessons: [
+          {
+            slug: "structured-emails-and-updates",
+            titleEn: "Writing Emails People Read in 30 Seconds",
+            type: "VIDEO",
+            order: 1,
+            durationMin: 14,
+            isFreePreview: true,
+            summaryEn:
+              "Use the Context-Action-Deadline pattern to make every email and Slack update clear.",
+            videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+          },
+          {
+            slug: "everyday-excel-formulas",
+            titleEn: "5 Excel Formulas Used in 80% of Office Work",
+            type: "VIDEO",
+            order: 2,
+            durationMin: 22,
+            isFreePreview: true,
+            summaryEn:
+              "Hands-on walkthrough of SUMIFS, COUNTIFS, IF, XLOOKUP, and clean data formatting.",
+            videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+          },
+        ],
+      },
+      {
+        titleEn: "Module 2: Clean Reporting & Checklists",
+        order: 2,
+        unlockAfterDays: 0,
+        lessons: [
+          {
+            slug: "pivot-table-basics",
+            titleEn: "Pivot Summaries & Weekly Trackers",
+            type: "ARTICLE",
+            order: 1,
+            durationMin: 16,
+            isFreePreview: false,
+            summaryEn:
+              "Build reusable weekly dashboards and check your formulas against common errors.",
+            articleBody:
+              "Start every tracker with one clean raw-data sheet (one header row, no merged cells). Use formatted tables and Pivot summaries for reporting instead of editing totals manually.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-productivity-for-students-and-teams",
+    titleEn: "Practical AI & Digital Productivity",
+    titleHi: "छात्रों और टीमों के लिए व्यावहारिक एआई उत्पादकता",
+    subtitleEn:
+      "Use AI assistants, structured prompts, and note systems responsibly for faster learning and work.",
+    descriptionEn:
+      "Cut through hype and learn practical workflows for summarizing research, drafting structured outlines, checking facts, and automating repetitive office tasks without losing critical thinking.",
+    categorySlug: "career-tech-skills",
+    categoryNameEn: "Career & Tech Skills",
+    tags: ["ai", "productivity", "technology", "study", "automation"],
+    level: "INTERMEDIATE",
+    language: "EN",
+    pricePaise: 49900,
+    isFree: false,
+    instructorName: "Meera Kulkarni",
+    instructorRole: "Curriculum & Skills Lead, Pune",
+    instructorBio:
+      "Focuses on structured thinking, digital workflows, and practical upskilling for Indian learners.",
+    thumbnailAlt: "Professionals using modern digital productivity workflows",
+    outcomes: [
+      "Write clear, repeatable prompts with role, context, and constraints",
+      "Verify AI outputs cleanly against primary sources",
+      "Build personal knowledge notes and study summaries faster",
+      "Avoid common privacy and accuracy mistakes with AI tools",
+    ],
+    totalDurationMin: 130,
+    modules: [
+      {
+        titleEn: "Module 1: Structured Prompting & Verification",
+        order: 1,
+        unlockAfterDays: 0,
+        lessons: [
+          {
+            slug: "prompt-structure-basics",
+            titleEn: "The 4-Part Prompt Framework",
+            type: "VIDEO",
+            order: 1,
+            durationMin: 18,
+            isFreePreview: true,
+            summaryEn:
+              "How goal, audience, constraints, and examples dramatically improve AI outputs.",
+            videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+          },
+          {
+            slug: "fact-checking-ai-drafts",
+            titleEn: "Fact-Checking & Data Privacy Checklist",
+            type: "QUIZ",
+            order: 2,
+            durationMin: 15,
+            isFreePreview: false,
+            summaryEn:
+              "Spot hallucinations and keep sensitive company or personal data safe.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "concept-clarity-study-systems",
+    titleEn: "Smart Study Systems & Concept Mastery",
+    titleHi: "स्मार्ट अध्ययन प्रणाली और कॉन्सेप्ट क्लैरिटी",
+    subtitleEn:
+      "Learn active recall, spaced repetition, and note-taking methods to master any tough subject.",
+    descriptionEn:
+      "Stop re-reading textbooks passively. Built for school, college, and competitive exam learners who want long-term understanding instead of last-minute cramming.",
+    categorySlug: "academics-foundations",
+    categoryNameEn: "Academics & Foundations",
+    tags: ["academics", "study skills", "exams", "memory", "students"],
+    level: "BEGINNER",
+    language: "EN",
+    pricePaise: 0,
+    isFree: true,
+    instructorName: "Ananya Deshmukh",
+    instructorRole: "Lead Educator, Mumbai",
+    instructorBio:
+      "11 years mentoring students and young learners across India on practical learning habits.",
+    thumbnailAlt: "Indian students practicing active recall and study planning",
+    outcomes: [
+      "Replace passive highlighting with active recall prompts",
+      "Plan weekly revision cycles using spaced repetition",
+      "Break complex chapters into simple 1-page concept maps",
+      "Manage exam anxiety with structured mock-review routines",
+    ],
+    totalDurationMin: 95,
+    modules: [
+      {
+        titleEn: "Module 1: Active Learning Foundations",
+        order: 1,
+        unlockAfterDays: 0,
+        lessons: [
+          {
+            slug: "why-re-reading-fails",
+            titleEn: "Why Re-reading Fails & Active Recall Works",
+            type: "VIDEO",
+            order: 1,
+            durationMin: 14,
+            isFreePreview: true,
+            summaryEn:
+              "A practical demonstration of retrieval practice you can start using today.",
+            videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+          },
+          {
+            slug: "weekly-revision-planner",
+            titleEn: "Designing Your 1-3-7 Day Revision Loop",
+            type: "PDF",
+            order: 2,
+            durationMin: 15,
+            isFreePreview: false,
+            summaryEn:
+              "Simple revision calendar template for board exams, university modules, and certifications.",
+          },
+        ],
+      },
+    ],
+  },
   {
     slug: "money-basics-indian-households",
     titleEn: "Money Basics for Everyday Life",
@@ -635,72 +939,116 @@ export const SEED_LIVE_CLASSES: CatalogLiveClass[] = [
 
 export const SEED_INSTRUCTORS: CatalogInstructor[] = [
   {
-    name: "Ananya Deshmukh",
-    role: "Financial Educator",
-    city: "Mumbai",
-    specialty: "Household Budgeting & Insurance",
-    bio: "11 years running community money-literacy workshops for students, families, and first-time earners across western India.",
-    coursesCount: 2,
+    slug: "meera-kulkarni",
+    name: "Meera Kulkarni",
+    role: "Curriculum & AI Productivity Lead",
+    city: "Pune",
+    specialty: "Career Skills & AI Workflows",
+    categorySlug: "career-tech-skills",
+    bio: "10+ years designing workplace communication, spreadsheet automation, and practical AI fluency programs for graduates and teams.",
+    photoUrl: "https://randomuser.me/api/portraits/women/44.jpg",
+    coursesCount: 3,
+    rating: 4.9,
+    order: 1,
+    isActive: true,
   },
   {
+    slug: "ananya-deshmukh",
+    name: "Ananya Deshmukh",
+    role: "Lead Educator & Learning Coach",
+    city: "Mumbai",
+    specialty: "Study Systems & Foundations",
+    categorySlug: "academics-foundations",
+    bio: "11 years mentoring students and first-time earners across India on active recall, structured learning habits, and everyday money basics.",
+    photoUrl: "https://randomuser.me/api/portraits/women/68.jpg",
+    coursesCount: 3,
+    rating: 4.9,
+    order: 2,
+    isActive: true,
+  },
+  {
+    slug: "vikramaditya-joshi",
+    name: "Vikramaditya Joshi",
+    role: "MSME Operations & Finance Mentor",
+    city: "Ahmedabad",
+    specialty: "Business Growth & Cash Flow",
+    categorySlug: "business-startups",
+    bio: "Advises small manufacturers, retail owners, and startup founders on clean accounting, working capital, and GST readiness.",
+    photoUrl: "https://randomuser.me/api/portraits/men/32.jpg",
+    coursesCount: 2,
+    rating: 4.8,
+    order: 3,
+    isActive: true,
+  },
+  {
+    slug: "raghavendra-nair",
     name: "Raghavendra Nair",
     role: "Former Retail Credit Analyst",
     city: "Bengaluru",
-    specialty: "Credit Scores & Retail Loans",
-    bio: "Analyzed over 15,000 retail loan files before dedicating his work to helping borrowers read fine print and avoid high-cost traps.",
+    specialty: "Credit Scores & Loans",
+    categorySlug: "credit-loans",
+    bio: "Analyzed over 15,000 retail loan files before dedicating his work to helping learners understand EMIs and credit health.",
+    photoUrl: "https://randomuser.me/api/portraits/men/46.jpg",
     coursesCount: 1,
+    rating: 4.8,
+    order: 4,
+    isActive: true,
   },
   {
-    name: "Meera Kulkarni",
-    role: "Curriculum Lead",
-    city: "Pune",
-    specialty: "Long-Term Saving & Investing Basics",
-    bio: "Focuses on inflation math, EPF/PPF clarity, and helping beginners evaluate mutual fund factsheets objectively.",
-    coursesCount: 1,
-  },
-  {
+    slug: "siddharth-bansal",
     name: "CA Siddharth Bansal",
     role: "Chartered Accountant & Educator",
     city: "Noida",
-    specialty: "Salaried Income Tax & ITR",
-    bio: "Helps salaried professionals and independent earners understand Form 16, AIS reconciliation, and regime choices.",
+    specialty: "Taxes & Compliance",
+    categorySlug: "taxes-compliance",
+    bio: "Helps salaried professionals and freelancers understand Form 16, AIS reconciliation, and clean tax filing without confusion.",
+    photoUrl: "https://randomuser.me/api/portraits/men/75.jpg",
     coursesCount: 1,
+    rating: 4.8,
+    order: 5,
+    isActive: true,
   },
   {
-    name: "Vikramaditya Joshi",
-    role: "MSME Finance Advisor",
-    city: "Ahmedabad",
-    specialty: "MSME Working Capital & GST",
-    bio: "Advises small manufacturers, wholesalers, and retail merchants on separating personal and business cash flow.",
-    coursesCount: 1,
+    slug: "kavita-menon",
+    name: "Kavita Menon",
+    role: "Public Speaking & Career Coach",
+    city: "Chennai",
+    specialty: "Interview & Soft Skills",
+    categorySlug: "career-tech-skills",
+    bio: "Trained 4,000+ engineering and commerce students on crisp presentations, structured interviews, and confident workplace communication.",
+    photoUrl: "https://randomuser.me/api/portraits/women/65.jpg",
+    coursesCount: 2,
+    rating: 4.9,
+    order: 6,
+    isActive: true,
   },
 ];
 
 export const SEED_FAQS = [
   {
-    question: "Does Usool School recommend specific stocks, funds, or loans?",
+    question: "What kind of courses are available on Usool School?",
     answer:
-      "No. Usool School provides financial education only — not investment, tax, or legal advice. We teach you how to read factsheets, loan Key Fact Statements, and tax rules so you can make informed decisions.",
+      "Usool School covers multiple practical learning categories — including Career & Tech Skills, Business & Startups, Academics & Study Systems, and Personal Finance — all taught in clear, everyday language.",
   },
   {
     question: "Are the courses available in Hindi as well as English?",
     answer:
-      "Every course includes Indian rupee examples, plain language, and bilingual metadata. Full Hindi UI and Hindi course tracks are built into our data model and roll out across the platform.",
+      "Courses feature Indian examples, plain language, and bilingual metadata. Bilingual course tracks and regional support continue rolling out across categories.",
   },
   {
     question: "How much do courses cost, and are any free?",
     answer:
-      "Foundational courses like Money Basics for Everyday Life and Insurance Made Simple are completely free. Paid courses start at ₹499 (inclusive of applicable GST details at checkout) with GST invoices.",
+      "Foundational courses across Career Skills, Study Systems, Budgeting, and Insurance are completely free. Paid deep-dive courses start at ₹499 with transparent pricing.",
   },
   {
     question: "How do I sign up or log in?",
     answer:
-      "You sign in with your email address using a 6-digit one-time passcode (OTP) — no passwords to remember. New learners complete a short 4-step onboarding to get tailored course recommendations.",
+      "You sign in with your email address using a 6-digit one-time passcode (OTP) — no passwords to remember. New learners complete a short onboarding flow to personalize their track.",
   },
   {
     question: "Do I get a certificate after finishing a course?",
     answer:
-      "Yes. Once you complete the lessons and pass the course check, you receive a downloadable PDF certificate carrying Usool School and Powered by F2 Fintech branding with a public verification link.",
+      "Yes. Once you complete all lessons in a course, you receive a verified completion certificate with a unique ID and public verification link at /verify.",
   },
 ] as const;
 

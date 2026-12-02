@@ -1,35 +1,72 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Menu, X } from "lucide-react";
+import { LayoutDashboard, Menu, ShieldCheck, X } from "lucide-react";
 import { PRIMARY_NAV_LINKS } from "@/lib/brand";
 import { UsoolWordmark } from "@/components/brand/usool-wordmark";
-import { PoweredByF2 } from "@/components/brand/powered-by-f2";
+import { LogoutButton } from "@/components/dashboard/logout-button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 
-export function SiteHeader() {
+export interface HeaderUserSummary {
+  id: string;
+  email: string;
+  name?: string;
+  role: "LEARNER" | "INSTRUCTOR" | "ADMIN";
+}
+
+export function SiteHeader({
+  initialUser = null,
+}: {
+  initialUser?: HeaderUserSummary | null;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [user, setUser] = useState<HeaderUserSummary | null>(initialUser);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    let active = true;
+
+    function loadUser() {
+      fetch("/api/auth/me", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then(
+          (
+            data: {
+              authenticated?: boolean;
+              user?: HeaderUserSummary | null;
+            } | null
+          ) => {
+            if (!active || !data) return;
+            setUser(data.authenticated && data.user ? data.user : null);
+          }
+        )
+        .catch(() => {
+          // Safe no-op in offline / unit test environments
+        });
+    }
+
+    loadUser();
+    window.addEventListener("usool-auth-changed", loadUser);
+    return () => {
+      active = false;
+      window.removeEventListener("usool-auth-changed", loadUser);
+    };
+  }, [pathname]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
-        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+        <div className="flex min-w-0 items-center">
           <Link
             href="/"
             className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
             <UsoolWordmark />
           </Link>
-          <span
-            aria-hidden="true"
-            className="hidden h-5 w-px bg-[var(--border-subtle)] xl:block"
-          />
-          <div className="hidden xl:block">
-            <PoweredByF2 size="sm" />
-          </div>
         </div>
 
         <nav
@@ -51,12 +88,34 @@ export function SiteHeader() {
           <ThemeToggle />
 
           <div className="hidden items-center gap-2 sm:flex">
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/login">Sign in</Link>
-            </Button>
-            <Button size="sm" asChild>
-              <Link href="/courses">Explore courses</Link>
-            </Button>
+            {user ? (
+              <>
+                <Button variant="ghost" size="sm" asChild>
+                  <Link href="/dashboard">
+                    <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                    Dashboard
+                  </Link>
+                </Button>
+                {user.role === "ADMIN" && (
+                  <Button variant="secondary" size="sm" asChild>
+                    <Link href="/admin">
+                      <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                      Admin
+                    </Link>
+                  </Button>
+                )}
+                <LogoutButton onLoggedOut={() => setUser(null)} />
+              </>
+            ) : (
+              <>
+                <Button variant="ghost" size="sm" asChild>
+                  <Link href="/login">Sign in</Link>
+                </Button>
+                <Button size="sm" asChild>
+                  <Link href="/courses">Explore courses</Link>
+                </Button>
+              </>
+            )}
           </div>
 
           <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -109,21 +168,51 @@ export function SiteHeader() {
                   </nav>
 
                   <div className="mt-6 flex flex-col gap-2">
-                    <Button variant="outline" asChild>
-                      <Link href="/login" onClick={() => setMobileOpen(false)}>
-                        Sign in
-                      </Link>
-                    </Button>
-                    <Button asChild>
-                      <Link href="/courses" onClick={() => setMobileOpen(false)}>
-                        Explore courses
-                      </Link>
-                    </Button>
+                    {user ? (
+                      <>
+                        <Button variant="outline" asChild>
+                          <Link
+                            href="/dashboard"
+                            onClick={() => setMobileOpen(false)}
+                          >
+                            Dashboard
+                          </Link>
+                        </Button>
+                        {user.role === "ADMIN" && (
+                          <Button variant="secondary" asChild>
+                            <Link
+                              href="/admin"
+                              onClick={() => setMobileOpen(false)}
+                            >
+                              Admin console
+                            </Link>
+                          </Button>
+                        )}
+                        <div onClick={() => setMobileOpen(false)}>
+                          <LogoutButton onLoggedOut={() => setUser(null)} />
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <Button variant="outline" asChild>
+                          <Link
+                            href="/login"
+                            onClick={() => setMobileOpen(false)}
+                          >
+                            Sign in
+                          </Link>
+                        </Button>
+                        <Button asChild>
+                          <Link
+                            href="/courses"
+                            onClick={() => setMobileOpen(false)}
+                          >
+                            Explore courses
+                          </Link>
+                        </Button>
+                      </>
+                    )}
                   </div>
-                </div>
-
-                <div className="border-t border-[var(--border-subtle)] pt-4">
-                  <PoweredByF2 size="sm" />
                 </div>
               </Dialog.Content>
             </Dialog.Portal>

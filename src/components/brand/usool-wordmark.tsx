@@ -66,24 +66,13 @@ export function UsoolWordmark({ className, compact = false }: UsoolWordmarkProps
         />
       </svg>
 
-      <span className="flex flex-col leading-none">
-        <span className="flex items-baseline gap-1.5 font-[family-name:var(--font-heading)] tracking-tight">
-          <span className="text-[19px] font-extrabold text-[var(--ink-primary)]">
-            Usool
-          </span>
-          <span className="text-[19px] font-semibold text-[var(--primary)]">
-            School
-          </span>
+      <span className="flex-1 items-baseline gap-1.5 font-[family-name:var(--font-heading)] tracking-tight">
+        <span className="text-[19px] font-extrabold text-[var(--ink-primary)]">
+          USOOL
         </span>
-        {!compact && (
-          <span className="mt-1 flex items-center gap-1.5 text-[9.5px] font-semibold tracking-[0.18em] uppercase text-[var(--ink-muted)]">
-            <span
-              aria-hidden="true"
-              className="inline-block h-1 w-1 rounded-full bg-[#d4af5f]"
-            />
-            <span>Financial Principles</span>
-          </span>
-        )}
+        <span className="text-[19px] font-semibold text-[var(--primary)]">
+          SCHOOL
+        </span>
       </span>
     </span>
   );

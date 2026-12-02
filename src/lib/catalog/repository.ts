@@ -1,10 +1,20 @@
 import { connectToDatabase, isDatabaseConfigured } from "@/lib/db/mongoose";
-import { CourseModel, type CourseLevel } from "@/lib/db/models/course";
-import { LiveClassModel } from "@/lib/db/models/engagement";
+import { CategoryModel, type ICategory } from "@/lib/db/models/category";
+import { CourseModel, type CourseLevel, type CourseStatus, type ICourse } from "@/lib/db/models/course";
+import { InstructorModel, type IInstructor } from "@/lib/db/models/instructor";
 import {
+  CertificateModel,
+  EnrollmentModel,
+  LiveClassModel,
+} from "@/lib/db/models/engagement";
+import {
+  SEED_CATEGORIES,
   SEED_COURSES,
+  SEED_INSTRUCTORS,
   SEED_LIVE_CLASSES,
+  type CatalogCategory,
   type CatalogCourse,
+  type CatalogInstructor,
   type CatalogLiveClass,
 } from "@/lib/catalog/courses";
 
@@ -14,6 +24,86 @@ export interface CourseQueryOptions {
   level?: CourseLevel | "ALL";
   price?: "ALL" | "FREE" | "PAID";
   sort?: "popular" | "price-asc" | "price-desc" | "duration";
+}
+
+export interface AdminCourseRecord extends CatalogCourse {
+  status: CourseStatus;
+  updatedAt?: string;
+}
+
+export interface EnrollmentSummary {
+  courseSlug: string;
+  progressPercent: number;
+  completedLessonSlugs: string[];
+  enrolledAt: string;
+  completedAt?: string;
+}
+
+export interface CertificateRecord {
+  certificateId: string;
+  userName: string;
+  userEmail: string;
+  courseSlug: string;
+  courseTitle: string;
+  categoryName: string;
+  issuedAt: string;
+}
+
+function mapCategoryDoc(d: ICategory): CatalogCategory {
+  return {
+    slug: d.slug,
+    nameEn: d.nameEn,
+    nameHi: d.nameHi ?? undefined,
+    type: d.type,
+    typeLabel: d.typeLabel ?? undefined,
+    description: d.description,
+    iconName: d.iconName,
+    order: d.order,
+    isActive: d.isActive,
+  };
+}
+
+function mapCourseDoc(d: ICourse): AdminCourseRecord {
+  return {
+    slug: d.slug,
+    titleEn: d.titleEn,
+    titleHi: d.titleHi ?? d.titleEn,
+    subtitleEn: d.subtitleEn,
+    descriptionEn: d.descriptionEn,
+    categorySlug: d.categorySlug,
+    categoryNameEn: d.categoryNameEn,
+    tags: d.tags,
+    level: d.level,
+    language: d.language,
+    pricePaise: d.pricePaise,
+    isFree: d.isFree,
+    instructorName: d.instructorName,
+    instructorRole: d.instructorRole,
+    instructorBio: d.instructorBio,
+    thumbnailAlt: d.thumbnailAlt,
+    outcomes: d.outcomes,
+    totalDurationMin: d.totalDurationMin,
+    modules: (d.modules ?? []).map((m) => ({
+      titleEn: m.titleEn,
+      titleHi: m.titleHi,
+      order: m.order,
+      unlockAfterDays: m.unlockAfterDays,
+      lessons: (m.lessons ?? []).map((l) => ({
+        slug: l.slug,
+        titleEn: l.titleEn,
+        titleHi: l.titleHi,
+        type: l.type,
+        order: l.order,
+        durationMin: l.durationMin,
+        isFreePreview: l.isFreePreview,
+        summaryEn: l.summaryEn,
+        videoUrl: l.videoUrl,
+        articleBody: l.articleBody,
+      })),
+    })),
+    status: d.status,
+    updatedAt: d.updatedAt ? new Date(d.updatedAt).toISOString() : undefined,
+  };
 }
 
 function filterAndSortCourses(
@@ -65,6 +155,42 @@ function filterAndSortCourses(
   return result;
 }
 
+export async function getActiveCategories(): Promise<CatalogCategory[]> {
+  if (isDatabaseConfigured()) {
+    try {
+      await connectToDatabase();
+      const docs = await CategoryModel.find({ isActive: true })
+        .sort({ order: 1, createdAt: 1 })
+        .lean<ICategory[]>();
+
+      if (docs.length > 0) {
+        return docs.map(mapCategoryDoc);
+      }
+    } catch {
+      // Graceful fallback to seeded categories
+    }
+  }
+  return SEED_CATEGORIES.filter((c) => c.isActive);
+}
+
+export async function getAllCategoriesForAdmin(): Promise<CatalogCategory[]> {
+  if (isDatabaseConfigured()) {
+    try {
+      await connectToDatabase();
+      const docs = await CategoryModel.find({})
+        .sort({ order: 1, createdAt: 1 })
+        .lean<ICategory[]>();
+
+      if (docs.length > 0) {
+        return docs.map(mapCategoryDoc);
+      }
+    } catch {
+      // Graceful fallback
+    }
+  }
+  return SEED_CATEGORIES;
+}
+
 export async function getPublishedCourses(
   options: CourseQueryOptions = {}
 ): Promise<CatalogCourse[]> {
@@ -73,30 +199,10 @@ export async function getPublishedCourses(
       await connectToDatabase();
       const docs = await CourseModel.find({ status: "PUBLISHED" })
         .sort({ createdAt: 1 })
-        .lean();
+        .lean<ICourse[]>();
 
       if (docs.length > 0) {
-        const mapped: CatalogCourse[] = docs.map((d) => ({
-          slug: d.slug,
-          titleEn: d.titleEn,
-          titleHi: d.titleHi ?? d.titleEn,
-          subtitleEn: d.subtitleEn,
-          descriptionEn: d.descriptionEn,
-          categorySlug: d.categorySlug,
-          categoryNameEn: d.categoryNameEn,
-          tags: d.tags,
-          level: d.level,
-          language: d.language,
-          pricePaise: d.pricePaise,
-          isFree: d.isFree,
-          instructorName: d.instructorName,
-          instructorRole: d.instructorRole,
-          instructorBio: d.instructorBio,
-          thumbnailAlt: d.thumbnailAlt,
-          outcomes: d.outcomes,
-          totalDurationMin: d.totalDurationMin,
-          modules: d.modules,
-        }));
+        const mapped = docs.map(mapCourseDoc);
         return filterAndSortCourses(mapped, options);
       }
     } catch {
@@ -107,11 +213,67 @@ export async function getPublishedCourses(
   return filterAndSortCourses(SEED_COURSES, options);
 }
 
+export async function getAllCoursesForAdmin(): Promise<AdminCourseRecord[]> {
+  if (isDatabaseConfigured()) {
+    try {
+      await connectToDatabase();
+      const docs = await CourseModel.find({})
+        .sort({ updatedAt: -1, createdAt: -1 })
+        .lean<ICourse[]>();
+
+      if (docs.length > 0) {
+        return docs.map(mapCourseDoc);
+      }
+    } catch {
+      // Graceful fallback
+    }
+  }
+  return SEED_COURSES.map((course) => ({
+    ...course,
+    status: "PUBLISHED" as const,
+  }));
+}
+
 export async function getCourseBySlug(
   slug: string
 ): Promise<CatalogCourse | null> {
   const courses = await getPublishedCourses();
   return courses.find((c) => c.slug === slug) ?? null;
+}
+
+export async function getActiveInstructors(): Promise<CatalogInstructor[]> {
+  if (isDatabaseConfigured()) {
+    try {
+      await connectToDatabase();
+      const docs = await InstructorModel.find({ isActive: true })
+        .sort({ order: 1, createdAt: 1 })
+        .lean<IInstructor[]>();
+
+      if (docs.length > 0) {
+        return docs.map((d) => {
+          const fallbackPhoto =
+            SEED_INSTRUCTORS.find((s) => s.slug === d.slug)?.photoUrl ?? "";
+          return {
+            slug: d.slug,
+            name: d.name,
+            role: d.role,
+            city: d.city,
+            specialty: d.specialty,
+            categorySlug: d.categorySlug,
+            bio: d.bio,
+            photoUrl: d.photoUrl || fallbackPhoto,
+            coursesCount: d.coursesCount,
+            rating: d.rating,
+            order: d.order,
+            isActive: d.isActive,
+          };
+        });
+      }
+    } catch {
+      // Graceful fallback to seeded instructors
+    }
+  }
+  return SEED_INSTRUCTORS.filter((i) => i.isActive);
 }
 
 export async function getUpcomingLiveClasses(): Promise<CatalogLiveClass[]> {
@@ -145,11 +307,105 @@ export async function getUpcomingLiveClasses(): Promise<CatalogLiveClass[]> {
   return SEED_LIVE_CLASSES;
 }
 
+export async function getUserEnrollments(
+  userId: string
+): Promise<EnrollmentSummary[]> {
+  if (!isDatabaseConfigured()) return [];
+  try {
+    await connectToDatabase();
+    const docs = await EnrollmentModel.find({ userId })
+      .sort({ updatedAt: -1 })
+      .lean();
+    return docs.map((d) => ({
+      courseSlug: d.courseSlug,
+      progressPercent: d.progressPercent,
+      completedLessonSlugs: d.completedLessonSlugs ?? [],
+      enrolledAt: new Date(d.enrolledAt).toISOString(),
+      completedAt: d.completedAt
+        ? new Date(d.completedAt).toISOString()
+        : undefined,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export async function getUserEnrollmentForCourse(
+  userId: string,
+  courseSlug: string
+): Promise<EnrollmentSummary | null> {
+  if (!isDatabaseConfigured()) return null;
+  try {
+    await connectToDatabase();
+    const doc = await EnrollmentModel.findOne({ userId, courseSlug }).lean();
+    if (!doc) return null;
+    return {
+      courseSlug: doc.courseSlug,
+      progressPercent: doc.progressPercent,
+      completedLessonSlugs: doc.completedLessonSlugs ?? [],
+      enrolledAt: new Date(doc.enrolledAt).toISOString(),
+      completedAt: doc.completedAt
+        ? new Date(doc.completedAt).toISOString()
+        : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function getUserCertificates(
+  userId: string
+): Promise<CertificateRecord[]> {
+  if (!isDatabaseConfigured()) return [];
+  try {
+    await connectToDatabase();
+    const docs = await CertificateModel.find({ userId })
+      .sort({ issuedAt: -1 })
+      .lean();
+    return docs.map((d) => ({
+      certificateId: d.certificateId,
+      userName: d.userName,
+      userEmail: d.userEmail,
+      courseSlug: d.courseSlug,
+      courseTitle: d.courseTitle,
+      categoryName: d.categoryName,
+      issuedAt: new Date(d.issuedAt).toISOString(),
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export async function getCertificateById(
+  certificateId: string
+): Promise<CertificateRecord | null> {
+  if (!isDatabaseConfigured()) return null;
+  try {
+    await connectToDatabase();
+    const doc = await CertificateModel.findOne({ certificateId }).lean();
+    if (!doc) return null;
+    return {
+      certificateId: doc.certificateId,
+      userName: doc.userName,
+      userEmail: doc.userEmail,
+      courseSlug: doc.courseSlug,
+      courseTitle: doc.courseTitle,
+      categoryName: doc.categoryName,
+      issuedAt: new Date(doc.issuedAt).toISOString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function recommendCoursesForProfile(
   goals: string[],
   literacyLevel?: CourseLevel
 ): CatalogCourse[] {
   const goalMap: Record<string, string[]> = {
+    "career-skills": ["workplace-communication-and-excel"],
+    "ai-productivity": ["ai-productivity-for-students-and-teams"],
+    "study-systems": ["concept-clarity-study-systems"],
     "build-budget": ["money-basics-indian-households"],
     "improve-credit": ["understanding-credit-score-and-loans"],
     "start-investing": ["investing-101-sips-ppf-and-goals"],

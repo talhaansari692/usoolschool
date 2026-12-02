@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export function LogoutButton() {
+export function LogoutButton({ onLoggedOut }: { onLoggedOut?: () => void }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -13,7 +13,12 @@ export function LogoutButton() {
     setLoading(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("usool-auth-changed"));
+      }
+      onLoggedOut?.();
     } finally {
+      setLoading(false);
       router.push("/");
       router.refresh();
     }

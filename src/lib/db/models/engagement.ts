@@ -107,3 +107,34 @@ const ContactMessageSchema = new Schema<IContactMessage>(
 export const ContactMessageModel: Model<IContactMessage> =
   mongoose.models.ContactMessage ??
   mongoose.model<IContactMessage>("ContactMessage", ContactMessageSchema);
+
+export interface ICertificate extends Document {
+  certificateId: string;
+  userId: mongoose.Types.ObjectId;
+  userName: string;
+  userEmail: string;
+  courseSlug: string;
+  courseTitle: string;
+  categoryName: string;
+  issuedAt: Date;
+}
+
+const CertificateSchema = new Schema<ICertificate>(
+  {
+    certificateId: { type: String, required: true, unique: true, index: true },
+    userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    userName: { type: String, required: true },
+    userEmail: { type: String, required: true, lowercase: true },
+    courseSlug: { type: String, required: true },
+    courseTitle: { type: String, required: true },
+    categoryName: { type: String, required: true },
+    issuedAt: { type: Date, default: Date.now },
+  },
+  { timestamps: true }
+);
+
+CertificateSchema.index({ userId: 1, courseSlug: 1 }, { unique: true });
+
+export const CertificateModel: Model<ICertificate> =
+  mongoose.models.Certificate ??
+  mongoose.model<ICertificate>("Certificate", CertificateSchema);

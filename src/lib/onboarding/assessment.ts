@@ -9,79 +9,79 @@ export interface LiteracyQuestion {
 }
 
 export const ONBOARDING_GOALS = [
-  { id: "build-budget", label: "Build a monthly budget & emergency fund" },
-  { id: "improve-credit", label: "Understand CIBIL score & loans" },
-  { id: "start-investing", label: "Learn investing basics (SIP, PPF, EPF)" },
-  { id: "plan-taxes", label: "Plan salaried taxes & ITR" },
-  { id: "msme-cashflow", label: "Manage MSME / shop cash flow & GST" },
-  { id: "protect-family", label: "Choose term & health insurance cleanly" },
+  { id: "career-skills", label: "Build workplace communication & Excel skills" },
+  { id: "ai-productivity", label: "Use AI & digital tools for faster work & study" },
+  { id: "study-systems", label: "Master study systems, recall & concept clarity" },
+  { id: "msme-cashflow", label: "Grow small business operations, cash flow & GST" },
+  { id: "build-budget", label: "Manage everyday budgets & emergency savings" },
+  { id: "improve-credit", label: "Understand CIBIL scores, loans & salaried taxes" },
 ] as const;
 
 export const LITERACY_QUESTIONS: LiteracyQuestion[] = [
   {
     id: "q1",
     prompt:
-      "Before putting money into long-term investments, how many months of essential expenses is usually kept in an easily accessible emergency fund?",
+      "What makes a workplace email or team update easiest to act on quickly?",
     options: [
-      { id: "a", label: "0 months — invest every rupee immediately" },
-      { id: "b", label: "3 to 6 months of essential expenses" },
-      { id: "c", label: "5 years in a locked-in property" },
+      { id: "a", label: "Writing long paragraphs without a clear ask" },
+      { id: "b", label: "Leading with context, clear action needed, and deadline" },
+      { id: "c", label: "Using technical jargon so it sounds formal" },
     ],
     correctId: "b",
     explanation:
-      "An accessible 3–6 month emergency buffer protects you from taking high-interest debt during unexpected events.",
+      "Clear Context-Action-Deadline structure saves time and prevents misunderstandings.",
   },
   {
     id: "q2",
     prompt:
-      "Which habit usually helps keep your CIBIL credit score healthy over time?",
+      "Which study method builds stronger long-term memory than passive re-reading?",
     options: [
-      { id: "a", label: "Paying every EMI/bill on time and keeping card usage under 30%" },
-      { id: "b", label: "Applying for 5 credit cards in the same week" },
-      { id: "c", label: "Paying only the minimum due every month forever" },
+      { id: "a", label: "Active recall and spaced revision over 1-3-7 days" },
+      { id: "b", label: "Highlighting every line of a textbook once" },
+      { id: "c", label: "Cramming everything the night before an exam" },
     ],
     correctId: "a",
     explanation:
-      "On-time repayments and low credit utilization are the two strongest drivers of a steady credit profile.",
+      "Retrieving concepts from memory strengthens retention far better than passive reading.",
   },
   {
     id: "q3",
     prompt:
-      "If inflation is 6% a year and money sits in cash earning 0%, what happens to your purchasing power over 10 years?",
+      "When using an AI assistant for drafting or research, what is the best habit?",
     options: [
-      { id: "a", label: "It doubles" },
-      { id: "b", label: "It stays identical" },
-      { id: "c", label: "It buys noticeably fewer goods and services" },
+      { id: "a", label: "Paste confidential client records directly" },
+      { id: "b", label: "Copy the first answer without checking facts" },
+      { id: "c", label: "Give clear role, constraints, and verify key facts yourself" },
     ],
     correctId: "c",
     explanation:
-      "Inflation steadily erodes what fixed cash can buy over time.",
+      "Structured prompts plus human verification keep quality high and data safe.",
   },
   {
     id: "q4",
     prompt:
-      "What is the primary purpose of pure term life insurance?",
+      "For a growing business or shop, why keep business cash separate from personal spending?",
     options: [
-      { id: "a", label: "Protecting dependents financially if the earning member passes away" },
-      { id: "b", label: "Guaranteeing double returns in 3 years" },
-      { id: "c", label: "Replacing a savings bank account" },
+      { id: "a", label: "To clearly see true business cash flow and keep clean records" },
+      { id: "b", label: "Because digital payments only work on one account" },
+      { id: "c", label: "To avoid tracking daily expenses" },
     ],
     correctId: "a",
     explanation:
-      "Pure term insurance focuses on affordable protection for dependents, separate from savings products.",
+      "Separate accounts prevent silent cash leakage and simplify GST and tax records.",
   },
   {
     id: "q5",
     prompt:
-      "For a small shop or MSME, why should business income and personal household expenses use separate bank accounts?",
+      "When comparing two loan offers, which figure shows the true yearly cost of borrowing?",
     options: [
-      { id: "a", label: "To clearly see actual business cash flow and keep clean books" },
-      { id: "b", label: "Because UPI only works on personal accounts" },
-      { id: "c", label: "So GST never applies" },
+      { id: "a", label: "Only the monthly marketing banner rate" },
+      { id: "b", label: "The effective reducing APR and total repayment in the Key Fact Statement" },
+      { id: "c", label: "The processing fee alone" },
     ],
-    correctId: "a",
+    correctId: "b",
     explanation:
-      "Separating business and personal accounts prevents silent cash leakage and makes bank/GST records clean.",
+      "Comparing effective reducing APR and total payable amount prevents hidden flat-rate surprises.",
   },
 ];
 
