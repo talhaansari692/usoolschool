@@ -127,9 +127,9 @@ export function OnboardingWizard({
           <span>Step {step} of 4</span>
           <span>{Math.round((step / 4) * 100)}% complete</span>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-[var(--bg-surface-muted)]">
+        <div className="h-2.5 overflow-hidden rounded-full bg-[var(--bg-surface-muted)]">
           <div
-            className="h-full rounded-full bg-[var(--primary)] transition-all duration-300"
+            className="h-full rounded-full bg-gradient-to-r from-emerald-700 via-emerald-500 to-orange-500 transition-all duration-300"
             style={{ width: `${(step / 4) * 100}%` }}
           />
         </div>

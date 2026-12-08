@@ -4,14 +4,18 @@ import { useState } from "react";
 import {
   BookOpen,
   Calendar,
+  CheckCircle2,
   Database,
+  ExternalLink,
   Layers,
   LayoutDashboard,
   Plus,
   RefreshCw,
+  ShieldCheck,
   Trash2,
   Users,
   Video,
+  XCircle,
 } from "lucide-react";
 import {
   formatRupeesFromPaise,
@@ -56,7 +60,21 @@ export interface AdminOverviewStats {
   liveClasses: number;
 }
 
-type AdminTab = "overview" | "categories" | "courses" | "live" | "users";
+export interface AdminInstructorAppSummary {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  city: string;
+  specialty: string;
+  categorySlug: string;
+  bio: string;
+  sampleVideoUrl: string;
+  approvalStatus: "PENDING" | "APPROVED" | "REJECTED";
+  reviewNotes: string;
+}
+
+type AdminTab = "overview" | "approvals" | "categories" | "courses" | "live" | "users";
 
 export function AdminConsoleClient({
   userRole,
@@ -68,6 +86,7 @@ export function AdminConsoleClient({
   initialLiveClasses,
   initialUsers,
   initialInquiries,
+  initialInstructorApps = [],
 }: {
   userRole: UserRole;
   userEmail: string;
@@ -78,6 +97,7 @@ export function AdminConsoleClient({
   initialLiveClasses: CatalogLiveClass[];
   initialUsers: AdminUserSummary[];
   initialInquiries: AdminInquirySummary[];
+  initialInstructorApps?: AdminInstructorAppSummary[];
 }) {
   const isAdmin = userRole === "ADMIN";
   const [activeTab, setActiveTab] = useState<AdminTab>(
@@ -90,6 +110,7 @@ export function AdminConsoleClient({
   const [liveClasses, setLiveClasses] = useState(initialLiveClasses);
   const [users, setUsers] = useState(initialUsers);
   const [inquiries, setInquiries] = useState(initialInquiries);
+  const [instructorApps, setInstructorApps] = useState(initialInstructorApps);
   const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(
     null
   );
@@ -232,8 +253,87 @@ export function AdminConsoleClient({
     await refreshAll();
   }
 
+  async function handleReviewInstructor(
+    id: string,
+    decision: "APPROVE" | "REJECT"
+  ) {
+    const res = await fetch(`/api/admin/instructors/${encodeURIComponent(id)}/review`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        decision,
+        reviewNotes:
+          decision === "REJECT"
+            ? "Please refine your teaching bio or sample skill video and resubmit."
+            : "",
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setNotice({ type: "err", text: data.error || "Could not review application." });
+      return;
+    }
+    setInstructorApps((prev) =>
+      prev.map((app) =>
+        app.id === id
+          ? { ...app, approvalStatus: decision === "APPROVE" ? "APPROVED" : "REJECTED" }
+          : app
+      )
+    );
+    setNotice({
+      type: "ok",
+      text:
+        decision === "APPROVE"
+          ? "Instructor approved and granted Studio access."
+          : "Instructor application marked as needs updates.",
+    });
+    await refreshAll();
+  }
+
+  async function handleReviewCourse(
+    slug: string,
+    decision: "APPROVE" | "REJECT"
+  ) {
+    const res = await fetch(`/api/admin/courses/${encodeURIComponent(slug)}/review`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        decision,
+        reviewNotes:
+          decision === "REJECT"
+            ? "Returned to draft by Admin. Please check video clarity and resubmit."
+            : "",
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setNotice({ type: "err", text: data.error || "Could not review course." });
+      return;
+    }
+    setNotice({
+      type: "ok",
+      text:
+        decision === "APPROVE"
+          ? `Course "${slug}" approved and published live.`
+          : `Course "${slug}" returned to Draft.`,
+    });
+    await refreshAll();
+  }
+
+  const pendingCourses = courses.filter((c) => c.status === "PENDING_REVIEW");
+  const pendingInstructorApps = instructorApps.filter(
+    (a) => a.approvalStatus === "PENDING"
+  );
+  const pendingCount = pendingCourses.length + pendingInstructorApps.length;
+
   const tabs: Array<{ id: AdminTab; label: string; icon: typeof Layers; adminOnly?: boolean }> = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
+    {
+      id: "approvals",
+      label: pendingCount > 0 ? `Approvals (${pendingCount})` : "Approvals",
+      icon: ShieldCheck,
+      adminOnly: true,
+    },
     { id: "categories", label: "Categories", icon: Layers, adminOnly: true },
     { id: "courses", label: "Courses & Videos", icon: Video },
     { id: "live", label: "Live Classes", icon: Calendar },
@@ -243,125 +343,178 @@ export function AdminConsoleClient({
   const visibleTabs = tabs.filter((t) => !t.adminOnly || isAdmin);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-5 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge>{userRole} Workspace</Badge>
-            <Badge variant={dbConnected ? "success" : "warning"}>
-              {dbConnected ? "MongoDB Connected" : "Preview Mode (No DB)"}
-            </Badge>
+    <div>
+      {/* Sunlit Studio / Console Header */}
+      <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-gradient-to-br from-[#fafcf9] via-white to-[#eef7f1] dark:from-[#071510] dark:via-[#0b1915] dark:to-[#0d1f18]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 right-12 h-64 w-64 rounded-full bg-emerald-200/35 blur-3xl dark:bg-emerald-900/25"
+        />
+        <div className="relative mx-auto flex max-w-7xl flex-col justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 sm:py-10 lg:px-8">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge>{userRole} Workspace</Badge>
+              <Badge variant={dbConnected ? "success" : "warning"}>
+                {dbConnected ? "MongoDB Connected" : "Preview Mode (No DB)"}
+              </Badge>
+            </div>
+            <h1 className="font-[family-name:var(--font-heading)] text-2xl font-extrabold tracking-tight text-emerald-950 sm:text-3xl dark:text-white">
+              {isAdmin ? (
+                <>
+                  Admin{" "}
+                  <span className="text-orange-600 dark:text-amber-400">
+                    Console
+                  </span>
+                </>
+              ) : (
+                <>
+                  Instructor{" "}
+                  <span className="text-orange-600 dark:text-amber-400">
+                    Studio
+                  </span>
+                </>
+              )}
+            </h1>
+            <p className="text-sm text-[var(--ink-secondary)]">
+              Signed in as {userEmail}. Manage multi-type categories, video courses, and live sessions.
+            </p>
           </div>
-          <h1 className="font-[family-name:var(--font-heading)] text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
-            {isAdmin ? "Admin Console" : "Instructor Studio"}
-          </h1>
-          <p className="text-sm text-[var(--ink-muted)]">
-            Signed in as {userEmail}. Manage multi-type categories, video courses, and live sessions.
-          </p>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {isAdmin && dbConnected && (
+          <div className="flex flex-wrap items-center gap-2">
+            {isAdmin && dbConnected && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="rounded-full"
+                disabled={seeding}
+                onClick={handleSeedDatabase}
+              >
+                <Database className="h-4 w-4" aria-hidden="true" />
+                {seeding ? "Syncing..." : "Sync Default Catalog"}
+              </Button>
+            )}
             <Button
               type="button"
-              variant="secondary"
+              variant="outline"
               size="sm"
-              disabled={seeding}
-              onClick={handleSeedDatabase}
+              className="rounded-full"
+              onClick={refreshAll}
             >
-              <Database className="h-4 w-4" aria-hidden="true" />
-              {seeding ? "Syncing..." : "Sync Default Catalog"}
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              Refresh
             </Button>
-          )}
-          <Button type="button" variant="outline" size="sm" onClick={refreshAll}>
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            Refresh
-          </Button>
-        </div>
-      </div>
-
-      {!dbConnected && (
-        <div className="rounded-xl border border-[var(--warning-border)] bg-[var(--warning-bg)] p-4 text-xs text-[var(--warning)] sm:text-sm">
-          MongoDB (<code>DATABASE_URL</code>) is not connected in this environment yet. You can explore seeded categories and courses here; connect MongoDB to persist new categories, videos, and user roles.
-        </div>
-      )}
-
-      {notice && (
-        <div
-          role="status"
-          className={`rounded-xl border p-3.5 text-sm font-medium ${
-            notice.type === "ok"
-              ? "border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success)]"
-              : "border-[var(--error-border)] bg-[var(--error-bg)] text-[var(--error)]"
-          }`}
-        >
-          {notice.text}
-        </div>
-      )}
-
-      {/* Navigation Tabs */}
-      <div
-        role="tablist"
-        aria-label="Management sections"
-        className="flex flex-wrap gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5"
-      >
-        {visibleTabs.map((tab) => {
-          const Icon = tab.icon;
-          const selected = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
-                selected
-                  ? "bg-[var(--primary)] text-white shadow-xs"
-                  : "text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)]"
-              }`}
-            >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Tab 1: Overview */}
-      {activeTab === "overview" && (
-        <div role="tabpanel" className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { label: "Categories", value: stats.categories, icon: Layers },
-              {
-                label: "Published Courses",
-                value: `${stats.publishedCourses} / ${stats.courses}`,
-                icon: BookOpen,
-              },
-              { label: "Video Lessons", value: stats.videoLessons, icon: Video },
-              {
-                label: "Learners & Enrollments",
-                value: `${stats.users} / ${stats.enrollments}`,
-                icon: Users,
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <Card key={item.label}>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardDescription>{item.label}</CardDescription>
-                    <Icon className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
-                  </CardHeader>
-                  <CardContent>
-                    <p className="font-[family-name:var(--font-heading)] text-2xl font-bold text-[var(--ink-primary)]">
-                      {item.value}
-                    </p>
-                  </CardContent>
-                </Card>
-              );
-            })}
           </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+        {!dbConnected && (
+          <div className="rounded-2xl border border-[var(--warning-border)] bg-[var(--warning-bg)] p-4 text-xs text-[var(--warning)] sm:text-sm">
+            MongoDB (<code>DATABASE_URL</code>) is not connected in this environment yet. You can explore seeded categories and courses here; connect MongoDB to persist new categories, videos, and user roles.
+          </div>
+        )}
+
+        {notice && (
+          <div
+            role="status"
+            className={`rounded-2xl border p-3.5 text-sm font-medium ${
+              notice.type === "ok"
+                ? "border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success)]"
+                : "border-[var(--error-border)] bg-[var(--error-bg)] text-[var(--error)]"
+            }`}
+          >
+            {notice.text}
+          </div>
+        )}
+
+        {/* Navigation Pill Tabs */}
+        <div
+          role="tablist"
+          aria-label="Management sections"
+          className="glass-bento flex flex-wrap gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-1.5"
+        >
+          {visibleTabs.map((tab) => {
+            const Icon = tab.icon;
+            const selected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                  selected
+                    ? "bg-emerald-800 text-white shadow-xs"
+                    : "text-[var(--ink-secondary)] hover:bg-emerald-50 hover:text-emerald-900 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-200"
+                }`}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Tab 1: Overview */}
+        {activeTab === "overview" && (
+          <div role="tabpanel" className="space-y-6">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  label: "Categories",
+                  value: stats.categories,
+                  icon: Layers,
+                  cardClass:
+                    "border-emerald-200/80 bg-gradient-to-br from-emerald-50/95 to-teal-50/80 dark:border-emerald-800/60 dark:from-emerald-950/50 dark:to-teal-950/40",
+                  iconClass: "bg-emerald-700 text-white",
+                },
+                {
+                  label: "Published Courses",
+                  value: `${stats.publishedCourses} / ${stats.courses}`,
+                  icon: BookOpen,
+                  cardClass:
+                    "border-amber-200/80 bg-gradient-to-br from-amber-50/95 to-orange-50/80 dark:border-amber-800/60 dark:from-amber-950/45 dark:to-orange-950/35",
+                  iconClass: "bg-orange-600 text-white",
+                },
+                {
+                  label: "Video Lessons",
+                  value: stats.videoLessons,
+                  icon: Video,
+                  cardClass:
+                    "border-sky-200/80 bg-gradient-to-br from-sky-50/95 to-blue-50/80 dark:border-sky-800/60 dark:from-sky-950/45 dark:to-blue-950/35",
+                  iconClass: "bg-sky-600 text-white",
+                },
+                {
+                  label: "Learners & Enrollments",
+                  value: `${stats.users} / ${stats.enrollments}`,
+                  icon: Users,
+                  cardClass:
+                    "border-violet-200/80 bg-gradient-to-br from-violet-50/95 to-purple-50/80 dark:border-violet-800/60 dark:from-violet-950/45 dark:to-purple-950/35",
+                  iconClass: "bg-violet-600 text-white",
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Card key={item.label} className={`glass-bento ${item.cardClass}`}>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                      <CardDescription className="font-semibold text-[var(--ink-secondary)]">
+                        {item.label}
+                      </CardDescription>
+                      <span className={`flex h-8 w-8 items-center justify-center rounded-xl ${item.iconClass}`}>
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="font-[family-name:var(--font-heading)] text-2xl font-extrabold text-[var(--ink-primary)]">
+                        {item.value}
+                      </p>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
 
           {isAdmin && (
             <Card>
@@ -422,6 +575,7 @@ export function AdminConsoleClient({
             categories={categories}
             dbConnected={dbConnected}
             canDelete={isAdmin}
+            userRole={isAdmin ? "ADMIN" : "INSTRUCTOR"}
             onRefresh={refreshAll}
             onNotify={setNotice}
           />
@@ -557,6 +711,192 @@ export function AdminConsoleClient({
         </div>
       )}
 
+      {/* Tab: Approvals (Instructor Onboarding & Video Verification) */}
+      {activeTab === "approvals" && isAdmin && (
+        <div role="tabpanel" className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">
+                Pending Video &amp; Course Reviews ({pendingCourses.length})
+              </CardTitle>
+              <CardDescription>
+                Verify instructor-uploaded videos before courses go live for learners.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {pendingCourses.length === 0 ? (
+                <p className="text-sm text-[var(--ink-muted)]">
+                  No courses waiting for verification right now.
+                </p>
+              ) : (
+                pendingCourses.map((course) => {
+                  const videoLessons = course.modules.flatMap((m) =>
+                    m.lessons.filter((l) => l.type === "VIDEO")
+                  );
+                  return (
+                    <div
+                      key={course.slug}
+                      className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="font-semibold text-[var(--ink-primary)]">
+                            {course.titleEn}
+                          </p>
+                          <p className="text-xs text-[var(--ink-muted)]">
+                            By {course.instructorName} · {course.categoryNameEn} ·{" "}
+                            {formatRupeesFromPaise(course.pricePaise)}
+                          </p>
+                        </div>
+                        <Badge variant="warning">PENDING_REVIEW</Badge>
+                      </div>
+
+                      {videoLessons.length > 0 && (
+                        <div className="space-y-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-xs">
+                          <p className="font-semibold text-[var(--ink-secondary)]">
+                            Video Lessons ({videoLessons.length})
+                          </p>
+                          {videoLessons.map((lesson) => (
+                            <div
+                              key={lesson.slug}
+                              className="flex items-center justify-between gap-2"
+                            >
+                              <span className="truncate text-[var(--ink-primary)]">
+                                {lesson.titleEn} ({lesson.durationMin}m)
+                              </span>
+                              {lesson.videoUrl ? (
+                                <a
+                                  href={lesson.videoUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex shrink-0 items-center gap-1 font-medium text-[var(--primary)] hover:underline"
+                                >
+                                  Preview
+                                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                </a>
+                              ) : (
+                                <span className="text-[var(--error)]">No video URL</span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => handleReviewCourse(course.slug, "APPROVE")}
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Approve &amp; Publish
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleReviewCourse(course.slug, "REJECT")}
+                        >
+                          <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          Return to Draft
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">
+                Instructor Onboarding Requests ({instructorApps.length})
+              </CardTitle>
+              <CardDescription>
+                Review applicants and approve them to unlock Instructor Studio.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {instructorApps.length === 0 ? (
+                <p className="text-sm text-[var(--ink-muted)]">
+                  No instructor onboarding applications yet.
+                </p>
+              ) : (
+                instructorApps.map((app) => (
+                  <div
+                    key={app.id}
+                    className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-semibold text-[var(--ink-primary)]">
+                          {app.name}
+                        </p>
+                        <p className="text-xs text-[var(--ink-muted)]">
+                          {app.role} · {app.city} · {app.email}
+                        </p>
+                      </div>
+                      <Badge
+                        variant={
+                          app.approvalStatus === "APPROVED"
+                            ? "success"
+                            : app.approvalStatus === "PENDING"
+                              ? "warning"
+                              : "outline"
+                        }
+                      >
+                        {app.approvalStatus}
+                      </Badge>
+                    </div>
+                    <p className="text-xs font-medium text-[var(--primary)]">
+                      Specialty: {app.specialty}
+                    </p>
+                    <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                      {app.bio}
+                    </p>
+                    {app.sampleVideoUrl && (
+                      <a
+                        href={app.sampleVideoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--primary)] hover:underline"
+                      >
+                        Watch sample skill video
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    )}
+                    {app.approvalStatus !== "APPROVED" && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => handleReviewInstructor(app.id, "APPROVE")}
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Approve Instructor
+                        </Button>
+                        {app.approvalStatus === "PENDING" && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleReviewInstructor(app.id, "REJECT")}
+                          >
+                            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                            Request Updates
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
       {/* Tab 5: Users & Roles */}
       {activeTab === "users" && isAdmin && (
         <div role="tabpanel">
@@ -624,6 +964,7 @@ export function AdminConsoleClient({
           </Card>
         </div>
       )}
+      </div>
     </div>
   );
 }

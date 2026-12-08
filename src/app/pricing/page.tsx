@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { PageHeroHeader } from "@/components/layout/page-hero-header";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -53,28 +53,26 @@ const TIERS = [
 
 export default function PricingPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-10 text-center">
-        <Badge>Transparent Pricing</Badge>
-        <h1 className="mt-3 font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight text-[var(--ink-primary)]">
-          Pay only for the courses you need
-        </h1>
-        <p className="mt-2 text-sm text-[var(--ink-muted)] sm:text-base">
-          No hidden auto-renewals. Essential foundation courses stay free for
-          everyone.
-        </p>
-      </div>
+    <div>
+      <PageHeroHeader
+        badge="Transparent Pricing"
+        title="Pay only for the courses"
+        highlight="you need."
+        description="No hidden auto-renewals. Essential foundation courses stay free for everyone."
+        maxWidthClass="max-w-5xl"
+      />
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {TIERS.map((tier) => (
-          <Card
-            key={tier.name}
-            className={
-              tier.highlighted
-                ? "border-[var(--primary)] shadow-md"
-                : undefined
-            }
-          >
+      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="grid gap-6 md:grid-cols-2">
+          {TIERS.map((tier) => (
+            <Card
+              key={tier.name}
+              className={
+                tier.highlighted
+                  ? "glass-bento border-emerald-700/50 bg-gradient-to-br from-emerald-50/90 via-white to-amber-50/70 shadow-md dark:from-emerald-950/60 dark:via-[#0b1915] dark:to-amber-950/20"
+                  : "glass-bento"
+              }
+            >
             <CardHeader>
               <CardTitle>{tier.name}</CardTitle>
               <p className="mt-2 font-[family-name:var(--font-heading)] text-3xl font-bold text-[var(--ink-primary)]">
@@ -99,7 +97,7 @@ export default function PricingPage() {
             </CardContent>
             <CardFooter>
               <Button
-                className="w-full"
+                className="w-full rounded-full"
                 variant={tier.highlighted ? "default" : "outline"}
                 asChild
               >
@@ -108,6 +106,7 @@ export default function PricingPage() {
             </CardFooter>
           </Card>
         ))}
+        </div>
       </div>
     </div>
   );

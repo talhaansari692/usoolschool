@@ -37,25 +37,135 @@ export interface CatalogCourse {
 
 export const SEED_CATEGORIES: CatalogCategory[] = [
   {
-    slug: "career-tech-skills",
-    nameEn: "Career & Tech Skills",
-    nameHi: "करियर और टेक कौशल",
-    type: "SKILLS",
-    typeLabel: "Professional Skills",
-    description: "Communication, Excel, AI productivity, and practical workplace skills.",
-    iconName: "Briefcase",
+    slug: "home-repairs-maintenance",
+    nameEn: "Home Repairs & Maintenance",
+    nameHi: "घर की मरम्मत और रखरखाव",
+    type: "TRADES",
+    typeLabel: "Home & DIY",
+    description: "Fix leaking taps, doors, switchboards, wall painting, and everyday home upkeep.",
+    iconName: "Wrench",
     order: 1,
     isActive: true,
   },
   {
+    slug: "food-cooking",
+    nameEn: "Food & Cooking",
+    nameHi: "खाना पकाना और पाक कला",
+    type: "LIFESTYLE",
+    typeLabel: "Culinary Skills",
+    description: "Master crispy samosas, bakery basics, street-style recipes, and home kitchen skills.",
+    iconName: "Utensils",
+    order: 2,
+    isActive: true,
+  },
+  {
     slug: "business-startups",
-    nameEn: "Business & Startups",
-    nameHi: "बिज़नेस और स्टार्टअप",
+    nameEn: "Business & Entrepreneurship",
+    nameHi: "बिज़नेस और उद्यमिता",
     type: "BUSINESS",
     typeLabel: "Entrepreneurship",
-    description: "Operations, GST compliance, working capital, and MSME growth.",
-    iconName: "BookOpen",
-    order: 2,
+    description: "Start a local shop or startup, manage cash flow, GST, and grow sales practically.",
+    iconName: "Briefcase",
+    order: 3,
+    isActive: true,
+  },
+  {
+    slug: "banking-finance",
+    nameEn: "Banking & Finance",
+    nameHi: "बैंकिंग और वित्त",
+    type: "FINANCE",
+    typeLabel: "Banking & Money",
+    description: "Understand loan applications, bank accounts, UPI safety, savings, and credit scores.",
+    iconName: "Landmark",
+    order: 4,
+    isActive: true,
+  },
+  {
+    slug: "arts-creativity",
+    nameEn: "Arts & Creativity",
+    nameHi: "कला और रचनात्मकता",
+    type: "CREATIVE",
+    typeLabel: "Creative Arts",
+    description: "Illustration, mobile photography, hand lettering, craft making, and visual storytelling.",
+    iconName: "Palette",
+    order: 5,
+    isActive: true,
+  },
+  {
+    slug: "career-tech-skills",
+    nameEn: "Technology & Digital Skills",
+    nameHi: "टेक्नोलॉजी और डिजिटल कौशल",
+    type: "SKILLS",
+    typeLabel: "Digital & Tech",
+    description: "Excel for everyday work, building business websites, AI workflows, and digital marketing.",
+    iconName: "Code",
+    order: 6,
+    isActive: true,
+  },
+  {
+    slug: "beauty-lifestyle",
+    nameEn: "Beauty & Lifestyle",
+    nameHi: "सौंदर्य और जीवनशैली",
+    type: "LIFESTYLE",
+    typeLabel: "Beauty & Grooming",
+    description: "Practical skincare routines, salon styling fundamentals, tailoring, and daily self-care.",
+    iconName: "Sparkles",
+    order: 7,
+    isActive: true,
+  },
+  {
+    slug: "construction-trades",
+    nameEn: "Construction & Skilled Trades",
+    nameHi: "निर्माण और कुशल ट्रेड",
+    type: "TRADES",
+    typeLabel: "Skilled Trades",
+    description: "Carpentry, furniture building, safe electrical wiring, tiling, and masonry basics.",
+    iconName: "Hammer",
+    order: 8,
+    isActive: true,
+  },
+  {
+    slug: "agriculture-gardening",
+    nameEn: "Agriculture & Gardening",
+    nameHi: "कृषि और बागवानी",
+    type: "LIFESTYLE",
+    typeLabel: "Grow & Farm",
+    description: "Kitchen terrace gardening, organic composting, soil health, and modern farming tips.",
+    iconName: "Sprout",
+    order: 9,
+    isActive: true,
+  },
+  {
+    slug: "automotive-mechanics",
+    nameEn: "Automotive & Mechanics",
+    nameHi: "ऑटोमोटिव और मैकेनिक्स",
+    type: "TRADES",
+    typeLabel: "Mechanics",
+    description: "Two-wheeler servicing, car maintenance checks, puncture repair, and engine diagnostics.",
+    iconName: "Car",
+    order: 10,
+    isActive: true,
+  },
+  {
+    slug: "communication-personal-skills",
+    nameEn: "Communication & Personal Skills",
+    nameHi: "संवाद और व्यक्तिगत कौशल",
+    type: "PERSONAL",
+    typeLabel: "Soft Skills",
+    description: "Public speaking, customer handling, negotiation, confidence, and everyday workplace fluency.",
+    iconName: "MessageSquare",
+    order: 11,
+    isActive: true,
+  },
+  {
+    slug: "health-fitness",
+    nameEn: "Health & Fitness",
+    nameHi: "स्वास्थ्य और फिटनेस",
+    type: "LIFESTYLE",
+    typeLabel: "Wellness",
+    description: "Practical home workouts, posture care, balanced Indian nutrition, and daily mobility.",
+    iconName: "HeartPulse",
+    order: 12,
     isActive: true,
   },
   {
@@ -66,7 +176,7 @@ export const SEED_CATEGORIES: CatalogCategory[] = [
     typeLabel: "Academic Learning",
     description: "Structured concept clarity, active recall, and exam readiness.",
     iconName: "GraduationCap",
-    order: 3,
+    order: 13,
     isActive: true,
   },
   {
@@ -77,7 +187,7 @@ export const SEED_CATEGORIES: CatalogCategory[] = [
     typeLabel: "Personal Finance",
     description: "Practical household cash flow, UPI habits, and emergency reserves.",
     iconName: "DollarSign",
-    order: 4,
+    order: 14,
     isActive: true,
   },
   {
@@ -88,7 +198,7 @@ export const SEED_CATEGORIES: CatalogCategory[] = [
     typeLabel: "Personal Finance",
     description: "CIBIL fundamentals, EMI math, and loan Key Fact Statements.",
     iconName: "Layers",
-    order: 5,
+    order: 15,
     isActive: true,
   },
   {
@@ -99,7 +209,7 @@ export const SEED_CATEGORIES: CatalogCategory[] = [
     typeLabel: "Personal Finance",
     description: "Inflation, compounding, EPF/PPF, and mutual fund factsheets.",
     iconName: "Sparkles",
-    order: 6,
+    order: 16,
     isActive: true,
   },
   {
@@ -110,7 +220,7 @@ export const SEED_CATEGORIES: CatalogCategory[] = [
     typeLabel: "Compliance",
     description: "Form 16, AIS reconciliation, and Old vs. New tax regimes.",
     iconName: "Code",
-    order: 7,
+    order: 17,
     isActive: true,
   },
   {
@@ -121,7 +231,7 @@ export const SEED_CATEGORIES: CatalogCategory[] = [
     typeLabel: "Risk Protection",
     description: "Term life cover and family health insurance fine print.",
     iconName: "BookOpen",
-    order: 8,
+    order: 18,
     isActive: true,
   },
 ];
@@ -156,6 +266,366 @@ export interface CatalogInstructor {
 }
 
 export const SEED_COURSES: CatalogCourse[] = [
+  {
+    slug: "how-to-fix-a-leaking-tap",
+    titleEn: "How to Fix a Leaking Tap",
+    titleHi: "टपकते नल को ठीक करना सीखें",
+    subtitleEn:
+      "Replace a worn washer or ceramic cartridge in 5 minutes using basic household tools.",
+    descriptionEn:
+      "Stop wasting water and calling a plumber for a simple drip. Master plumber Rajesh Mistri demonstrates shut-off valve checks, washer sizing, Teflon tape sealing, and reassembly step-by-step.",
+    categorySlug: "home-repairs-maintenance",
+    categoryNameEn: "Home Repairs & Maintenance",
+    tags: ["plumbing", "tap", "leaking tap", "home repair", "diy"],
+    level: "BEGINNER",
+    language: "EN",
+    pricePaise: 0,
+    isFree: true,
+    instructorName: "Rajesh Mistri",
+    instructorRole: "Master Plumber & Home Repair Specialist, Jaipur",
+    instructorBio:
+      "18+ years fixing residential plumbing across Jaipur, helping homeowners handle everyday repairs safely.",
+    thumbnailAlt: "Hands repairing a kitchen plumbing tap with a wrench",
+    outcomes: [
+      "Identify whether a tap needs a rubber washer or a ceramic spindle cartridge",
+      "Shut off water supply cleanly and disassemble taps without scratching chrome",
+      "Seal threaded joints with PTFE tape so drips never return",
+    ],
+    totalDurationMin: 12,
+    modules: [
+      {
+        titleEn: "Module 1: Step-by-Step Tap Repair",
+        order: 1,
+        unlockAfterDays: 0,
+        lessons: [
+          {
+            slug: "tools-and-water-shutoff",
+            titleEn: "Tools Needed & Safely Turning Off Water Supply",
+            type: "VIDEO",
+            order: 1,
+            durationMin: 5,
+            isFreePreview: true,
+            summaryEn: "Adjustable spanner, screwdriver, and locating the angle valve.",
+          },
+          {
+            slug: "replacing-washer-and-cartridge",
+            titleEn: "Replacing the Washer or Ceramic Cartridge",
+            type: "VIDEO",
+            order: 2,
+            durationMin: 7,
+            isFreePreview: true,
+            summaryEn: "Live close-up demonstration of reassembly and leak testing.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-make-restaurant-style-samosas",
+    titleEn: "How to Make Restaurant-Style Samosas",
+    titleHi: "हलवाई जैसे खस्ता समोसे बनाना सीखें",
+    subtitleEn:
+      "Get flaky, blister-free golden pastry and perfectly spiced potato filling every single time.",
+    descriptionEn:
+      "Chef Harpreet Singh shares real halwai kitchen secrets: exact maida-to-ghee moyan ratio, resting time, folding cones so they never open in oil, and low-heat frying temperatures.",
+    categorySlug: "food-cooking",
+    categoryNameEn: "Food & Cooking",
+    tags: ["cooking", "samosa", "snacks", "halwai", "food"],
+    level: "BEGINNER",
+    language: "EN",
+    pricePaise: 0,
+    isFree: true,
+    instructorName: "Chef Harpreet Singh",
+    instructorRole: "Commercial Kitchen Chef & Culinary Trainer, Amritsar",
+    instructorBio:
+      "20 years running North Indian kitchens and teaching practical street-food craft.",
+    thumbnailAlt: "Golden crispy samosas arranged on a plate",
+    outcomes: [
+      "Knead stiff pastry dough with the right ghee moyan ratio",
+      "Balance roasted spices for authentic Punjabi potato-pea masala",
+      "Fry on low-to-medium heat for crisp shells without oiliness",
+    ],
+    totalDurationMin: 16,
+    modules: [
+      {
+        titleEn: "Module 1: Dough, Masala & Frying Mastery",
+        order: 1,
+        unlockAfterDays: 0,
+        lessons: [
+          {
+            slug: "moyan-dough-and-filling",
+            titleEn: "Kneading Khasta Dough & Spiced Potato Filling",
+            type: "VIDEO",
+            order: 1,
+            durationMin: 8,
+            isFreePreview: true,
+            summaryEn: "Exact ratios and moisture control for crisp shells.",
+          },
+          {
+            slug: "cone-folding-and-frying",
+            titleEn: "Cone Folding & Slow-Heat Frying Technique",
+            type: "VIDEO",
+            order: 2,
+            durationMin: 8,
+            isFreePreview: true,
+            summaryEn: "Sealing edges cleanly and controlling oil temperature.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-paint-a-wall-like-a-professional",
+    titleEn: "How to Paint a Wall Like a Professional",
+    titleHi: "प्रोफेशनल तरीके से दीवार पेंट करना सीखें",
+    subtitleEn:
+      "Surface scraping, wall putty, primer coats, and streak-free roller strokes demonstrated live.",
+    descriptionEn:
+      "Avoid patchy walls and wasted paint. Learn surface prep, filling hairline cracks with putty, cutting sharp edges with masking tape, and rolling clean coats.",
+    categorySlug: "home-repairs-maintenance",
+    categoryNameEn: "Home Repairs & Maintenance",
+    tags: ["painting", "wall", "putty", "home repair", "diy"],
+    level: "BEGINNER",
+    language: "EN",
+    pricePaise: 19900,
+    isFree: false,
+    instructorName: "Rajesh Mistri",
+    instructorRole: "Master Plumber & Home Repair Specialist, Jaipur",
+    instructorBio:
+      "18+ years in residential maintenance, helping homeowners handle everyday repairs safely.",
+    thumbnailAlt: "Painter rolling smooth paint onto an interior wall",
+    outcomes: [
+      "Prepare damp or flaking walls using putty and sandpaper",
+      "Apply primer and two emulsion coats without roller marks",
+      "Cut sharp ceiling edges without messy drips",
+    ],
+    totalDurationMin: 18,
+    modules: [
+      {
+        titleEn: "Module 1: Prep, Putty & Clean Finish",
+        order: 1,
+        unlockAfterDays: 0,
+        lessons: [
+          {
+            slug: "wall-prep-and-putty",
+            titleEn: "Scraping, Crack Filling & Sanding",
+            type: "VIDEO",
+            order: 1,
+            durationMin: 8,
+            isFreePreview: true,
+            summaryEn: "Creating a smooth base before primer.",
+          },
+          {
+            slug: "roller-technique-and-edging",
+            titleEn: "Primer & Two-Coat Roller Technique",
+            type: "VIDEO",
+            order: 2,
+            durationMin: 10,
+            isFreePreview: false,
+            summaryEn: "Preventing lap marks and achieving even sheen.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-change-a-switchboard-safely",
+    titleEn: "How to Change a Switchboard Safely",
+    titleHi: "सुरक्षित तरीके से स्विचबोर्ड बदलना सीखें",
+    subtitleEn:
+      "MCB isolation, phase-neutral testing, earthing checks, and modular switch wiring.",
+    descriptionEn:
+      "Certified electrician Suresh Verma walks through electrical safety rules first, then shows how to test live wires, wire a modular socket + regulator cleanly, and test earth continuity.",
+    categorySlug: "construction-trades",
+    categoryNameEn: "Construction & Skilled Trades",
+    tags: ["electrician", "switchboard", "wiring", "safety", "trades"],
+    level: "INTERMEDIATE",
+    language: "EN",
+    pricePaise: 29900,
+    isFree: false,
+    instructorName: "Suresh Verma",
+    instructorRole: "Licensed Electrician & Safety Trainer, Lucknow",
+    instructorBio:
+      "15 years in residential and commercial electrical installations with strict safety-first training.",
+    thumbnailAlt: "Electrician inspecting a modular wall switchboard",
+    outcomes: [
+      "Isolate circuits at the distribution box and verify zero voltage with a tester",
+      "Identify phase, neutral, and green earth conductors reliably",
+      "Wire switches, 6A sockets, and fan regulators cleanly without loose terminals",
+    ],
+    totalDurationMin: 22,
+    modules: [
+      {
+        titleEn: "Module 1: Electrical Safety & Modular Wiring",
+        order: 1,
+        unlockAfterDays: 0,
+        lessons: [
+          {
+            slug: "mcb-isolation-and-tester-checks",
+            titleEn: "MCB Isolation & Live-Wire Safety Checks",
+            type: "VIDEO",
+            order: 1,
+            durationMin: 10,
+            isFreePreview: true,
+            summaryEn: "Mandatory safety checks before touching any terminal.",
+          },
+          {
+            slug: "wiring-modular-switches-and-socket",
+            titleEn: "Wiring Switches, Socket & Fan Regulator",
+            type: "VIDEO",
+            order: 2,
+            durationMin: 12,
+            isFreePreview: false,
+            summaryEn: "Clean looping, earthing, and final load test.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-create-your-first-business-website",
+    titleEn: "How to Create Your First Business Website",
+    titleHi: "अपने बिज़नेस की पहली वेबसाइट बनाना सीखें",
+    subtitleEn:
+      "Plan pages, buy a domain, publish a fast mobile-friendly site, and connect WhatsApp inquiries.",
+    descriptionEn:
+      "Built for shopkeepers, freelancers, and local service providers who want real customer leads online without getting lost in complex code.",
+    categorySlug: "career-tech-skills",
+    categoryNameEn: "Technology & Digital Skills",
+    tags: ["website", "business website", "digital marketing", "tech", "freelance"],
+    level: "BEGINNER",
+    language: "EN",
+    pricePaise: 49900,
+    isFree: false,
+    instructorName: "Meera Kulkarni",
+    instructorRole: "Curriculum & Digital Skills Lead, Pune",
+    instructorBio:
+      "10+ years helping small businesses and graduates ship practical digital tools.",
+    thumbnailAlt: "Laptop showing a clean local business website layout",
+    outcomes: [
+      "Structure a high-converting homepage with services, trust proof, and contact CTA",
+      "Connect a custom domain and SSL certificate in under an hour",
+      "Embed WhatsApp inquiry buttons and Google Maps for local customers",
+    ],
+    totalDurationMin: 30,
+    modules: [
+      {
+        titleEn: "Module 1: Domain, Layout & Launch",
+        order: 1,
+        unlockAfterDays: 0,
+        lessons: [
+          {
+            slug: "domain-and-page-structure",
+            titleEn: "Choosing a Domain & Planning Key Pages",
+            type: "VIDEO",
+            order: 1,
+            durationMin: 14,
+            isFreePreview: true,
+            summaryEn: "What customers look for in the first 10 seconds.",
+          },
+          {
+            slug: "publishing-and-whatsapp-leads",
+            titleEn: "Going Live & Connecting WhatsApp Inquiries",
+            type: "VIDEO",
+            order: 2,
+            durationMin: 16,
+            isFreePreview: false,
+            summaryEn: "Testing mobile layout, speed, and Google listing link.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-understand-a-loan-application",
+    titleEn: "How to Understand a Loan Application",
+    titleHi: "लोन आवेदन और शर्तों को समझना सीखें",
+    subtitleEn:
+      "Read APR, processing fees, Key Fact Statements, and prepayment clauses before signing.",
+    descriptionEn:
+      "Former retail credit analyst Raghavendra Nair walks through an actual bank loan application form line by line so you never miss hidden charges.",
+    categorySlug: "banking-finance",
+    categoryNameEn: "Banking & Finance",
+    tags: ["banking", "loan", "application", "finance", "emi"],
+    level: "BEGINNER",
+    language: "EN",
+    pricePaise: 0,
+    isFree: true,
+    instructorName: "Raghavendra Nair",
+    instructorRole: "Former Retail Credit Analyst, Bengaluru",
+    instructorBio:
+      "Reviewed 15,000+ retail loan applications and now teaches everyday banking clarity.",
+    thumbnailAlt: "Bank loan Key Fact Statement document with checklist",
+    outcomes: [
+      "Spot processing fees, insurance add-ons, and effective APR on any loan sheet",
+      "Prepare clean bank statements and KYC documents before applying",
+      "Compare fixed vs. floating interest rate clauses confidently",
+    ],
+    totalDurationMin: 14,
+    modules: [
+      {
+        titleEn: "Module 1: Reading Every Clause Clearly",
+        order: 1,
+        unlockAfterDays: 0,
+        lessons: [
+          {
+            slug: "reading-key-fact-statement",
+            titleEn: "Reading the Key Fact Statement (KFS) Line by Line",
+            type: "VIDEO",
+            order: 1,
+            durationMin: 14,
+            isFreePreview: true,
+            summaryEn: "Understanding total repayment cost before you sign.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "mobile-photography-tips",
+    titleEn: "Mobile Photography Tips",
+    titleHi: "मोबाइल से प्रोफेशनल फोटोग्राफी सीखें",
+    subtitleEn:
+      "Master natural window lighting, framing, and quick phone edits for crisp product & travel shots.",
+    descriptionEn:
+      "Capture crisp, vibrant photos with any smartphone — no DSLR required. Learn grid composition, exposure lock, and clean framing.",
+    categorySlug: "arts-creativity",
+    categoryNameEn: "Arts & Creativity",
+    tags: ["photography", "mobile photography", "camera", "content", "arts"],
+    level: "BEGINNER",
+    language: "EN",
+    pricePaise: 0,
+    isFree: true,
+    instructorName: "Meera Kulkarni",
+    instructorRole: "Visual Storyteller & Skills Lead, Pune",
+    instructorBio:
+      "Teaches practical mobile photography and creator workflows for everyday learners and small businesses.",
+    thumbnailAlt: "Hands holding a smartphone framing a scenic photo",
+    outcomes: [
+      "Frame balanced shots with rule-of-thirds and leading lines",
+      "Lock focus and exposure for sharp portraits and product shots",
+      "Use natural window light to avoid harsh shadows",
+    ],
+    totalDurationMin: 6,
+    modules: [
+      {
+        titleEn: "Module 1: Framing & Natural Light",
+        order: 1,
+        unlockAfterDays: 0,
+        lessons: [
+          {
+            slug: "composition-and-exposure-lock",
+            titleEn: "Composition & Exposure Lock on Any Phone",
+            type: "VIDEO",
+            order: 1,
+            durationMin: 6,
+            isFreePreview: true,
+            summaryEn: "Instant framing and lighting rules demonstrated outdoors.",
+          },
+        ],
+      },
+    ],
+  },
   {
     slug: "workplace-communication-and-excel",
     titleEn: "Workplace Communication & Excel Essentials",
@@ -1022,33 +1492,75 @@ export const SEED_INSTRUCTORS: CatalogInstructor[] = [
     order: 6,
     isActive: true,
   },
+  {
+    slug: "rajesh-mistri",
+    name: "Rajesh Mistri",
+    role: "Master Plumber & Home Repair Specialist",
+    city: "Jaipur",
+    specialty: "Home Repairs & Plumbing",
+    categorySlug: "home-repairs-maintenance",
+    bio: "18+ years solving real household plumbing and painting problems, teaching clear step-by-step DIY fixes anyone can do safely.",
+    photoUrl: "https://randomuser.me/api/portraits/men/52.jpg",
+    coursesCount: 2,
+    rating: 4.9,
+    order: 7,
+    isActive: true,
+  },
+  {
+    slug: "chef-harpreet-singh",
+    name: "Chef Harpreet Singh",
+    role: "Commercial Kitchen Chef & Culinary Trainer",
+    city: "Amritsar",
+    specialty: "Food & Cooking",
+    categorySlug: "food-cooking",
+    bio: "20 years running North Indian kitchens and teaching authentic halwai techniques, spices, and restaurant-grade cooking at home.",
+    photoUrl: "https://randomuser.me/api/portraits/men/61.jpg",
+    coursesCount: 2,
+    rating: 4.9,
+    order: 8,
+    isActive: true,
+  },
+  {
+    slug: "suresh-verma",
+    name: "Suresh Verma",
+    role: "Licensed Electrician & Safety Trainer",
+    city: "Lucknow",
+    specialty: "Construction & Skilled Trades",
+    categorySlug: "construction-trades",
+    bio: "15 years in residential and commercial electrical work, teaching practical switchboard wiring and MCB safety checks.",
+    photoUrl: "https://randomuser.me/api/portraits/men/22.jpg",
+    coursesCount: 1,
+    rating: 4.8,
+    order: 9,
+    isActive: true,
+  },
 ];
 
 export const SEED_FAQS = [
   {
-    question: "What kind of courses are available on Usool School?",
+    question: "What makes Usool School different from a conventional course site?",
     answer:
-      "Usool School covers multiple practical learning categories — including Career & Tech Skills, Business & Startups, Academics & Study Systems, and Personal Finance — all taught in clear, everyday language.",
+      "Usool School is built around 'Learn from the Doers' — real chefs, plumbers, electricians, bankers, mechanics, and digital practitioners sharing hands-on practical demonstrations rather than dry theory.",
   },
   {
-    question: "Are the courses available in Hindi as well as English?",
+    question: "What practical skills can I learn here?",
     answer:
-      "Courses feature Indian examples, plain language, and bilingual metadata. Bilingual course tracks and regional support continue rolling out across categories.",
+      "Explore 12+ practical domains: Home Repairs & Maintenance, Food & Cooking, Business & Entrepreneurship, Banking & Finance, Arts & Creativity, Technology & Digital Skills, Beauty & Lifestyle, Skilled Trades, Agriculture, Automotive, Communication, and Health & Fitness.",
   },
   {
-    question: "How much do courses cost, and are any free?",
+    question: "Can anyone become a Trainer on Usool School?",
     answer:
-      "Foundational courses across Career Skills, Study Systems, Budgeting, and Insurance are completely free. Paid deep-dive courses start at ₹499 with transparent pricing.",
+      "Yes! You do not need to be a professor to teach. If you have a real-world practical skill, apply via Become a Trainer. Once verified by our Admin team, you can upload free or paid skill videos and earn.",
   },
   {
-    question: "How do I sign up or log in?",
+    question: "How are uploaded skill videos verified before going live?",
     answer:
-      "You sign in with your email address using a 6-digit one-time passcode (OTP) — no passwords to remember. New learners complete a short onboarding flow to personalize their track.",
+      "Every course and video submitted by a trainer goes through our Admin verification workflow first, ensuring clarity, safety, and practical accuracy before learners can enroll or purchase.",
   },
   {
-    question: "Do I get a certificate after finishing a course?",
+    question: "Do I get a certificate and community support?",
     answer:
-      "Yes. Once you complete all lessons in a course, you receive a verified completion certificate with a unique ID and public verification link at /verify.",
+      "Yes. You can ask questions and share feedback in the Usool Community, track complete lesson progress in your Dashboard, and earn QR-verified completion certificates.",
   },
 ] as const;
 
@@ -1060,4 +1572,37 @@ export function formatRupeesFromPaise(pricePaise: number): string {
     currency: "INR",
     maximumFractionDigits: rupees % 1 === 0 ? 0 : 2,
   }).format(rupees);
+}
+
+const LESSON_THUMBNAIL_MAP: Record<string, string> = {
+  "how-to-fix-a-leaking-tap": "/images/lesson-fix-tap.jpg",
+  "how-to-make-restaurant-style-samosas": "/images/lesson-samosa.jpg",
+  "how-to-paint-a-wall-like-a-professional": "/images/lesson-paint-room.jpg",
+  "mobile-photography-tips": "/images/lesson-mobile-photo.jpg",
+  "workplace-communication-and-excel": "/images/lesson-excel.jpg",
+  "how-to-create-your-first-business-website": "/images/lesson-excel.jpg",
+  "how-to-understand-a-loan-application": "/images/msme-shopkeeper.jpg",
+  "how-to-change-a-switchboard-safely": "/images/doer-builder.jpg",
+  "ai-productivity-for-students-and-teams": "/images/student-workshop.jpg",
+  "smart-study-systems-and-concept-mastery": "/images/indian-classroom.jpg",
+};
+
+export function getCourseThumbnailSrc(slug: string, categorySlug?: string): string {
+  if (LESSON_THUMBNAIL_MAP[slug]) {
+    return LESSON_THUMBNAIL_MAP[slug];
+  }
+  switch (categorySlug) {
+    case "home-repairs-maintenance":
+      return "/images/lesson-fix-tap.jpg";
+    case "food-cooking":
+      return "/images/lesson-samosa.jpg";
+    case "arts-creativity":
+      return "/images/lesson-mobile-photo.jpg";
+    case "construction-trades":
+      return "/images/doer-builder.jpg";
+    case "business-startups":
+      return "/images/msme-shopkeeper.jpg";
+    default:
+      return "/images/lesson-excel.jpg";
+  }
 }

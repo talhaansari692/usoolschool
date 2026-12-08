@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Calendar, Clock, Users, Video } from "lucide-react";
 import { formatRupeesFromPaise } from "@/lib/catalog/courses";
 import { getUpcomingLiveClasses } from "@/lib/catalog/repository";
+import { PageHeroHeader } from "@/components/layout/page-hero-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,26 +34,27 @@ export default async function LiveClassesPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(eventSchemas) }}
       />
 
-      <div className="mb-8 max-w-2xl space-y-2">
-        <Badge>Live Calendar</Badge>
-        <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight text-[var(--ink-primary)]">
-          Upcoming live Q&amp;A clinics
-        </h1>
-        <p className="text-sm text-[var(--ink-muted)] sm:text-base">
-          Interactive sessions with practitioners. Ask real questions and watch
-          recordings in your library afterwards.
-        </p>
-      </div>
+      <PageHeroHeader
+        badge="Live Calendar"
+        title="Upcoming live"
+        highlight="Q&A clinics."
+        description="Interactive sessions with real practitioners. Ask practical questions live and watch recordings in your library afterwards."
+      />
 
-      <div className="grid gap-6 md:grid-cols-3">
-        {sessions.map((session) => (
-          <Card key={session.slug} className="flex flex-col justify-between">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="grid gap-6 md:grid-cols-3">
+          {sessions.map((session) => (
+            <Card key={session.slug} className="glass-bento flex flex-col justify-between overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="h-1.5 w-full bg-gradient-to-r from-emerald-700 via-emerald-500 to-orange-500"
+              />
             <CardHeader className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <Badge>{session.topicTag}</Badge>
@@ -94,12 +96,13 @@ export default async function LiveClassesPage() {
               </p>
             </CardContent>
             <CardFooter className="border-t border-[var(--border-subtle)] pt-4">
-              <Button className="w-full" asChild>
+              <Button className="w-full rounded-full" asChild>
                 <Link href="/login">Sign in to reserve seat</Link>
               </Button>
             </CardFooter>
           </Card>
         ))}
+        </div>
       </div>
     </div>
   );

@@ -90,6 +90,8 @@ export async function PATCH(
 
   enrollment.completedLessonSlugs = completedLessonSlugs;
   enrollment.progressPercent = progressPercent;
+  enrollment.lastWatchedLessonSlug = parsed.data.lessonSlug;
+  enrollment.lastAccessedAt = new Date();
   if (progressPercent === 100 && !enrollment.completedAt) {
     enrollment.completedAt = new Date();
   }

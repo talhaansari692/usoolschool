@@ -2,7 +2,12 @@ import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import { getServerEnv } from "@/lib/env";
 import { connectToDatabase, isDatabaseConfigured } from "@/lib/db/mongoose";
-import { UserModel, type IUser, type UserRole } from "@/lib/db/models/user";
+import {
+  UserModel,
+  type AccountIntent,
+  type IUser,
+  type UserRole,
+} from "@/lib/db/models/user";
 
 export const SESSION_COOKIE_NAME = "usool_session";
 const SESSION_MAX_AGE_SEC = 60 * 60 * 24 * 14; // 14 days
@@ -90,6 +95,7 @@ export interface AuthenticatedUser {
   email: string;
   name?: string;
   role: UserRole;
+  accountIntent?: AccountIntent;
   preferredLanguage: "EN" | "HI";
   city?: string;
   occupation?: string;
@@ -109,6 +115,7 @@ function serializeUser(user: IUser): AuthenticatedUser {
     email: user.email,
     name: user.name,
     role: user.role,
+    accountIntent: user.accountIntent,
     preferredLanguage: user.preferredLanguage,
     city: user.city,
     occupation: user.occupation,

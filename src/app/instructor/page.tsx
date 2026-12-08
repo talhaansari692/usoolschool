@@ -16,21 +16,19 @@ export default async function InstructorPage() {
     redirect("/dashboard");
   }
 
-  const data = await loadConsoleData(false);
+  const data = await loadConsoleData(false, user.id);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <AdminConsoleClient
-        userRole={user.role === "ADMIN" ? "INSTRUCTOR" : user.role}
-        userEmail={user.email}
-        initialDbConnected={data.dbConnected}
-        initialStats={data.stats}
-        initialCategories={data.categories}
-        initialCourses={data.courses}
-        initialLiveClasses={data.liveClasses}
-        initialUsers={data.users}
-        initialInquiries={data.inquiries}
-      />
-    </div>
+    <AdminConsoleClient
+      userRole={user.role === "ADMIN" ? "INSTRUCTOR" : user.role}
+      userEmail={user.email}
+      initialDbConnected={data.dbConnected}
+      initialStats={data.stats}
+      initialCategories={data.categories}
+      initialCourses={data.courses}
+      initialLiveClasses={data.liveClasses}
+      initialUsers={data.users}
+      initialInquiries={data.inquiries}
+    />
   );
 }

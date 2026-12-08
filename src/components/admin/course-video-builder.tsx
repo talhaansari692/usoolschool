@@ -5,9 +5,11 @@ import {
   CheckCircle2,
   Edit3,
   FileText,
+  Loader2,
   PlayCircle,
   Plus,
   Trash2,
+  Upload,
   Video,
 } from "lucide-react";
 import {
@@ -60,6 +62,7 @@ export function CourseVideoBuilder({
   categories,
   dbConnected,
   canDelete,
+  userRole = "ADMIN",
   onRefresh,
   onNotify,
 }: {
@@ -67,9 +70,11 @@ export function CourseVideoBuilder({
   categories: CatalogCategory[];
   dbConnected: boolean;
   canDelete: boolean;
+  userRole?: "ADMIN" | "INSTRUCTOR";
   onRefresh: () => Promise<void>;
   onNotify: (msg: { type: "ok" | "err"; text: string }) => void;
 }) {
+  const isInstructorOnly = userRole === "INSTRUCTOR";
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const [titleEn, setTitleEn] = useState("");
   const [subtitleEn, setSubtitleEn] = useState("");
@@ -79,7 +84,9 @@ export function CourseVideoBuilder({
   );
   const [level, setLevel] = useState<CourseLevel>("BEGINNER");
   const [priceRupees, setPriceRupees] = useState("0");
-  const [status, setStatus] = useState<CourseStatus>("PUBLISHED");
+  const [status, setStatus] = useState<CourseStatus>(
+    isInstructorOnly ? "PENDING_REVIEW" : "PUBLISHED"
+  );
   const [instructorName, setInstructorName] = useState("Usool Faculty");
   const [instructorRole, setInstructorRole] = useState("Subject Specialist");
   const [outcomesText, setOutcomesText] = useState(
@@ -87,6 +94,74 @@ export function CourseVideoBuilder({
   );
   const [modules, setModules] = useState<EditableModule[]>([emptyModule()]);
   const [saving, setSaving] = useState(false);
+  const [uploadingKey, setUploadingKey] = useState<string | null>(null);
+
+  async function handleS3VideoUpload(
+    mIdx: number,
+    lIdx: number,
+    file: File | undefined
+  ) {
+    if (!file) return;
+    const keyId = `${mIdx}-${lIdx}`;
+    setUploadingKey(keyId);
+    try {
+      const presignRes = await fetch("/api/admin/storage/presign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          filename: file.name,
+          contentType: file.type || "video/mp4",
+          folder: "courses",
+          sizeBytes: file.size,
+        }),
+      });
+      const presignData = (await presignRes.json().catch(() => null)) as
+        | {
+            uploadUrl?: string;
+            publicUrl?: string;
+            headers?: Record<string, string>;
+            error?: string;
+          }
+        | null;
+
+      if (!presignRes.ok || !presignData?.uploadUrl || !presignData.publicUrl) {
+        onNotify({
+          type: "err",
+          text: presignData?.error ?? "Could not prepare S3 upload.",
+        });
+        return;
+      }
+
+      const putRes = await fetch(presignData.uploadUrl, {
+        method: "PUT",
+        headers: presignData.headers ?? {
+          "Content-Type": file.type || "video/mp4",
+        },
+        body: file,
+      });
+
+      if (!putRes.ok) {
+        onNotify({
+          type: "err",
+          text: `S3 upload failed (HTTP ${putRes.status}). Check bucket CORS & credentials.`,
+        });
+        return;
+      }
+
+      updateLesson(mIdx, lIdx, "videoUrl", presignData.publicUrl);
+      onNotify({
+        type: "ok",
+        text: "Video uploaded to S3 and linked to lesson.",
+      });
+    } catch {
+      onNotify({
+        type: "err",
+        text: "Network error while uploading video to S3.",
+      });
+    } finally {
+      setUploadingKey(null);
+    }
+  }
 
   function resetForm() {
     setEditingSlug(null);
@@ -387,9 +462,19 @@ export function CourseVideoBuilder({
                     onChange={(e) => setStatus(e.target.value as CourseStatus)}
                     className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 text-sm text-[var(--ink-primary)]"
                   >
-                    <option value="PUBLISHED">Published</option>
-                    <option value="DRAFT">Draft</option>
-                    <option value="ARCHIVED">Archived</option>
+                    {isInstructorOnly ? (
+                      <>
+                        <option value="PENDING_REVIEW">Submit for Admin Review</option>
+                        <option value="DRAFT">Save as Draft</option>
+                      </>
+                    ) : (
+                      <>
+                        <option value="PUBLISHED">Published</option>
+                        <option value="PENDING_REVIEW">Pending Review</option>
+                        <option value="DRAFT">Draft</option>
+                        <option value="ARCHIVED">Archived</option>
+                      </>
+                    )}
                   </select>
                 </div>
               </div>
@@ -592,14 +677,40 @@ export function CourseVideoBuilder({
 
                           {lesson.type === "VIDEO" ? (
                             <div className="space-y-1">
-                              <input
-                                placeholder="Video URL (https://... .mp4, YouTube, or Vimeo link)"
-                                value={lesson.videoUrl}
-                                onChange={(e) =>
-                                  updateLesson(mIdx, lIdx, "videoUrl", e.target.value)
-                                }
-                                className="h-9 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm"
-                              />
+                              <div className="flex flex-col gap-2 sm:flex-row">
+                                <input
+                                  placeholder="Video URL (https://... .mp4, YouTube, or Vimeo link)"
+                                  value={lesson.videoUrl}
+                                  onChange={(e) =>
+                                    updateLesson(mIdx, lIdx, "videoUrl", e.target.value)
+                                  }
+                                  className="h-9 flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm"
+                                />
+                                <label className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--primary)]/60 hover:text-[var(--primary)]">
+                                  {uploadingKey === `${mIdx}-${lIdx}` ? (
+                                    <>
+                                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                                      Uploading...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                                      Upload to S3
+                                    </>
+                                  )}
+                                  <input
+                                    type="file"
+                                    accept="video/mp4,video/webm,video/ogg"
+                                    disabled={uploadingKey === `${mIdx}-${lIdx}`}
+                                    onChange={(e) => {
+                                      const file = e.target.files?.[0];
+                                      e.target.value = "";
+                                      void handleS3VideoUpload(mIdx, lIdx, file);
+                                    }}
+                                    className="sr-only"
+                                  />
+                                </label>
+                              </div>
                               {lesson.videoUrl && (
                                 <p className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)]">
                                   <CheckCircle2

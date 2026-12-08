@@ -10,6 +10,8 @@ describe("Brand & Env configuration", () => {
 
   it("defines F2 Fintech primary brand colour and required disclaimer", () => {
     expect(BRAND.primaryHex).toBe("#1d2ebd");
+    expect(BRAND.tagline).toBe("Learn from the Doers.");
+    expect(BRAND.subTagline).toBe("Real People. Real Skills. Real Learning.");
     expect(BRAND.parentName).toBe("F2 Fintech");
     expect(BRAND.disclaimer).toBe(
       "Usool School provides educational content only, not professional advice."

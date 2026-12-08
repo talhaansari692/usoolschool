@@ -114,7 +114,9 @@ describe("Multi-Category Admin Schemas & Video Player", () => {
   });
 
   it("renders CoursePlayerClient with unlocked preview lesson and locked lesson state", () => {
-    const sampleCourse = SEED_COURSES[0]!;
+    const sampleCourse = SEED_COURSES.find(
+      (c) => c.slug === "workplace-communication-and-excel"
+    )!;
     render(
       <CoursePlayerClient
         course={sampleCourse}

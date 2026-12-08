@@ -155,14 +155,14 @@ export function EmiLiteracyCalculator() {
       </Card>
 
       <div className="flex min-w-0 w-full flex-col gap-5 lg:col-span-6">
-        <Card className="min-w-0 w-full border-[var(--primary)]/30 bg-gradient-to-br from-[#0f1c6b] to-[#1d2ebd] text-white">
+        <Card className="min-w-0 w-full border-emerald-700/30 bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white">
           <CardHeader className="p-5 pb-3 sm:p-6 sm:pb-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold tracking-wider uppercase text-[#efdc8f]">
+              <span className="text-xs font-semibold tracking-wider uppercase text-amber-300">
                 Reducing-Balance EMI
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-xs">
-                <Percent className="h-3 w-3 text-[#efdc8f]" aria-hidden="true" />
+                <Percent className="h-3 w-3 text-amber-300" aria-hidden="true" />
                 {rate}% reducing p.a.
               </span>
             </div>

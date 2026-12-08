@@ -4,7 +4,7 @@ import {
   getPublishedCourses,
 } from "@/lib/catalog/repository";
 import { CourseCatalogClient } from "@/components/public/course-catalog-client";
-import { Badge } from "@/components/ui/badge";
+import { PageHeroHeader } from "@/components/layout/page-hero-header";
 
 export const dynamic = "force-dynamic";
 
@@ -26,23 +26,21 @@ export default async function CoursesPage({
   ]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-8 max-w-2xl space-y-2">
-        <Badge>Courses Catalog</Badge>
-        <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight text-[var(--ink-primary)]">
-          Explore courses across every category
-        </h1>
-        <p className="text-sm text-[var(--ink-muted)] sm:text-base">
-          Filter by category, level, or price — from career skills and study
-          systems to business and everyday finance.
-        </p>
-      </div>
-
-      <CourseCatalogClient
-        courses={courses}
-        categories={categories}
-        initialCategory={category || "all"}
+    <div>
+      <PageHeroHeader
+        badge="Explore Skills"
+        title="Practical courses taught by"
+        highlight="real Doers."
+        description="Filter by skill category, experience level, or price — from home repairs and cooking to tech, business, and everyday finance."
       />
+
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <CourseCatalogClient
+          courses={courses}
+          categories={categories}
+          initialCategory={category || "all"}
+        />
+      </div>
     </div>
   );
 }

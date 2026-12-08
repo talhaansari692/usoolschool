@@ -62,8 +62,8 @@ export function InteractiveHeroPreview() {
   const active = CATEGORIES.find((c) => c.id === activeId) ?? CATEGORIES[0]!;
 
   return (
-    <div className="min-w-0 w-full rounded-2xl border border-white/15 bg-[#080e3b]/88 p-4 shadow-2xl backdrop-blur-sm sm:p-6">
-      <p className="text-xs font-semibold uppercase tracking-wider text-[#efdc8f]">
+    <div className="min-w-0 w-full rounded-2xl border border-emerald-400/20 bg-emerald-950/92 p-4 shadow-2xl backdrop-blur-sm sm:p-6">
+      <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
         What do you want to learn?
       </p>
 
@@ -84,8 +84,8 @@ export function InteractiveHeroPreview() {
               onClick={() => setActiveId(cat.id)}
               className={`flex min-w-0 cursor-pointer flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] font-semibold transition-colors ${
                 isSelected
-                  ? "bg-[#1d2ebd] text-white shadow-sm"
-                  : "text-slate-200 hover:bg-white/10 hover:text-white"
+                  ? "bg-emerald-700 text-white shadow-sm"
+                  : "text-emerald-100/80 hover:bg-white/10 hover:text-white"
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />

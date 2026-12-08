@@ -66,10 +66,10 @@ export function CourseCatalogClient({
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="glass-bento grid gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-4 sm:grid-cols-2 lg:grid-cols-5">
         <div className="relative lg:col-span-2">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]"
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]"
             aria-hidden="true"
           />
           <input
@@ -78,7 +78,7 @@ export function CourseCatalogClient({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search Excel, AI, study skills, CIBIL, GST..."
             aria-label="Search courses"
-            className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] pr-3 pl-9 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+            className="h-10 w-full rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] pr-4 pl-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-emerald-700 focus:outline-none"
           />
         </div>
 
@@ -127,6 +127,7 @@ export function CourseCatalogClient({
               key={tier}
               type="button"
               size="sm"
+              className="rounded-full"
               variant={priceFilter === tier ? "default" : "outline"}
               onClick={() => setPriceFilter(tier)}
             >

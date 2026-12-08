@@ -17,7 +17,9 @@ export async function GET(req: NextRequest) {
   });
   if (!guard.ok) return guard.response;
 
-  const courses = await getAllCoursesForAdmin();
+  const courses = await getAllCoursesForAdmin(
+    guard.user.role === "INSTRUCTOR" ? guard.user.id : undefined
+  );
   return NextResponse.json({ courses });
 }
 
@@ -63,6 +65,14 @@ export async function POST(req: NextRequest) {
   const isFree = pricePaise <= 0;
   const { modules, totalDurationMin } = normalizeModules(parsed.data.modules);
 
+  // Instructors cannot self-publish; only Admins can set PUBLISHED directly.
+  const effectiveStatus =
+    guard.user.role === "INSTRUCTOR"
+      ? parsed.data.status === "DRAFT"
+        ? "DRAFT"
+        : "PENDING_REVIEW"
+      : parsed.data.status;
+
   const created = await CourseModel.create({
     slug,
     titleEn: parsed.data.titleEn,
@@ -76,7 +86,7 @@ export async function POST(req: NextRequest) {
     language: parsed.data.language,
     pricePaise,
     isFree,
-    status: parsed.data.status,
+    status: effectiveStatus,
     instructorName: parsed.data.instructorName,
     instructorRole: parsed.data.instructorRole,
     instructorBio: parsed.data.instructorBio,
@@ -84,7 +94,8 @@ export async function POST(req: NextRequest) {
     outcomes: parsed.data.outcomes,
     modules,
     totalDurationMin,
-    publishedAt: parsed.data.status === "PUBLISHED" ? new Date() : undefined,
+    createdByUserId: guard.user.id,
+    publishedAt: effectiveStatus === "PUBLISHED" ? new Date() : undefined,
   });
 
   return NextResponse.json(

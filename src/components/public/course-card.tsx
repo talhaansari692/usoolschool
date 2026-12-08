@@ -22,10 +22,10 @@ export function CourseCard({ course }: { course: CatalogCourse }) {
 
   return (
     <div className="h-full min-w-0 w-full transition-transform duration-200 hover:-translate-y-1">
-      <Card className="group flex h-full min-w-0 w-full flex-col justify-between overflow-hidden transition-shadow hover:shadow-md">
+      <Card className="glass-bento group flex h-full min-w-0 w-full flex-col justify-between overflow-hidden transition-all hover:border-emerald-700/40">
         <div
           aria-hidden="true"
-          className="h-1.5 w-full bg-gradient-to-r from-[#1d2ebd] via-[#4c5bf5] to-[#d4af5f] opacity-85 transition-opacity group-hover:opacity-100"
+          className="h-1.5 w-full bg-gradient-to-r from-emerald-700 via-emerald-500 to-orange-500 opacity-90 transition-opacity group-hover:opacity-100"
         />
         <CardHeader className="min-w-0 space-y-2.5 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
