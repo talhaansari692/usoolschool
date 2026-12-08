@@ -5,6 +5,8 @@ export interface IEnrollment extends Document {
   courseSlug: string;
   progressPercent: number;
   completedLessonSlugs: string[];
+  lastWatchedLessonSlug?: string;
+  lastAccessedAt?: Date;
   enrolledAt: Date;
   completedAt?: Date;
 }
@@ -15,6 +17,8 @@ const EnrollmentSchema = new Schema<IEnrollment>(
     courseSlug: { type: String, required: true, index: true },
     progressPercent: { type: Number, default: 0 },
     completedLessonSlugs: { type: [String], default: [] },
+    lastWatchedLessonSlug: { type: String, trim: true },
+    lastAccessedAt: { type: Date },
     enrolledAt: { type: Date, default: Date.now },
     completedAt: { type: Date },
   },

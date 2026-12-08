@@ -51,7 +51,7 @@ export function ScrollProgressBar() {
     <div
       ref={barRef}
       aria-hidden="true"
-      className="fixed top-0 right-0 left-0 z-50 h-0.5 origin-left bg-gradient-to-r from-[#1d2ebd] via-[#4c5bf5] to-[#d4af5f]"
+      className="fixed top-0 right-0 left-0 z-50 h-0.5 origin-left bg-gradient-to-r from-emerald-700 via-emerald-500 to-orange-500"
       style={{ transform: "scaleX(0)" }}
     />
   );

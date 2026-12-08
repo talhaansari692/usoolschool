@@ -102,11 +102,14 @@ export async function PATCH(req: NextRequest) {
 
   const justCompleted = Boolean(data.complete && !user.onboardingCompleted);
   if (data.complete) {
+    user.accountIntent = "LEARNER";
     user.onboardingCompleted = true;
     user.onboardingStep = 4;
     if (!user.badges.includes("first-step")) {
       user.badges.push("first-step");
     }
+  } else if (!user.accountIntent) {
+    user.accountIntent = "LEARNER";
   }
 
   await user.save();

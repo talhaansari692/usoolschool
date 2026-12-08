@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import { BookOpen, MapPin, Star } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, BookOpen, MapPin, Star } from "lucide-react";
 import { getActiveInstructors } from "@/lib/catalog/repository";
+import { PageHeroHeader } from "@/components/layout/page-hero-header";
 import { InstructorAvatar } from "@/components/public/instructor-avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -23,21 +26,26 @@ export default async function InstructorsPage() {
   const instructors = await getActiveInstructors();
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-8 max-w-2xl space-y-2">
-        <Badge>Faculty</Badge>
-        <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight text-[var(--ink-primary)]">
-          Learn from practitioners who explain clearly
-        </h1>
-        <p className="text-sm text-[var(--ink-muted)] sm:text-base">
-          Educators and domain specialists teaching practical skills, academics,
-          business growth, and personal finance in plain language.
-        </p>
-      </div>
+    <div>
+      <PageHeroHeader
+        badge="Meet the Doers"
+        title="Learn from practitioners who"
+        highlight="explain clearly."
+        description="Educators, tradespeople, and domain specialists sharing real-world skills in plain language."
+        actions={
+          <Button variant="accent" className="rounded-full" asChild>
+            <Link href="/become-instructor">
+              Teach on Usool School
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </Button>
+        }
+      />
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {instructors.map((instructor) => (
-          <Card key={instructor.slug}>
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {instructors.map((instructor) => (
+            <Card key={instructor.slug} className="glass-bento">
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <Badge>{instructor.specialty}</Badge>
@@ -79,6 +87,7 @@ export default async function InstructorsPage() {
             </CardContent>
           </Card>
         ))}
+        </div>
       </div>
     </div>
   );

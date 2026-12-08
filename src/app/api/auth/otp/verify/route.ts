@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { connectToDatabase, isDatabaseConfigured } from "@/lib/db/mongoose";
 import { OtpTokenModel } from "@/lib/db/models/otp-token";
+import { InstructorModel } from "@/lib/db/models/instructor";
 import { UserModel } from "@/lib/db/models/user";
 import { verifyOtpHash } from "@/lib/auth/otp";
 import { setSessionCookie } from "@/lib/auth/session";
@@ -135,17 +136,33 @@ export async function POST(req: NextRequest) {
 
     logger.info("auth.otp.verified", { role: user.role });
 
+    const instructorApp = await InstructorModel.findOne({
+      $or: [{ userId: user._id }, { email: user.email }],
+    })
+      .select({ approvalStatus: 1 })
+      .lean();
+
+    const hasInstructorApplication = Boolean(instructorApp);
+    const instructorApprovalStatus = instructorApp?.approvalStatus ?? null;
     const needsName = !user.name || user.name.trim().length === 0;
+    const needsRoleChoice =
+      user.role === "LEARNER" &&
+      !hasInstructorApplication &&
+      (!user.accountIntent || !user.onboardingCompleted);
 
     return NextResponse.json({
       ok: true,
       needsName,
+      needsRoleChoice,
       onboardingCompleted: user.onboardingCompleted,
+      hasInstructorApplication,
+      instructorApprovalStatus,
       user: {
         id: String(user._id),
         email: user.email,
         name: user.name,
         role: user.role,
+        accountIntent: user.accountIntent,
         onboardingCompleted: user.onboardingCompleted,
         onboardingStep: user.onboardingStep,
       },

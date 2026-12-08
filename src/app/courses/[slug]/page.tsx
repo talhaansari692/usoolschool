@@ -69,62 +69,68 @@ export default async function CourseDetailPage({
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd) }}
       />
 
-      <Link
-        href="/courses"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--primary)]"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Back to all courses
-      </Link>
+      <section className="border-b border-[var(--border-subtle)] bg-gradient-to-br from-[#fafcf9] via-white to-[#eef7f1] dark:from-[#071510] dark:via-[#0b1915] dark:to-[#0d1f18]">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+          <Link
+            href="/courses"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--primary)]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to all courses
+          </Link>
 
-      <div className="mt-6 space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge>{course.categoryNameEn}</Badge>
-          <Badge variant="outline" className="capitalize">
-            {course.level.toLowerCase()}
-          </Badge>
-          <Badge variant="outline">English · हिन्दी metadata</Badge>
+          <div className="mt-5 space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge>{course.categoryNameEn}</Badge>
+              <Badge variant="outline" className="capitalize">
+                {course.level.toLowerCase()}
+              </Badge>
+              <Badge variant="outline">English · हिन्दी metadata</Badge>
+            </div>
+
+            <h1 className="font-[family-name:var(--font-heading)] text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl dark:text-white">
+              {course.titleEn}
+            </h1>
+            <p className="max-w-3xl text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+              {course.subtitleEn}
+            </p>
+            <p className="max-w-3xl text-sm leading-relaxed text-[var(--ink-muted)]">
+              {course.descriptionEn}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-5 pt-1 text-xs font-medium text-[var(--ink-secondary)]">
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
+                {course.totalDurationMin} mins total
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <BookOpen className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
+                {course.modules.length} modules · {lessonCount} lessons
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <User className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
+                {course.instructorName}
+              </span>
+            </div>
+          </div>
         </div>
+      </section>
 
-        <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
-          {course.titleEn}
-        </h1>
-        <p className="max-w-3xl text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-          {course.subtitleEn}
-        </p>
-        <p className="max-w-3xl text-sm leading-relaxed text-[var(--ink-muted)]">
-          {course.descriptionEn}
-        </p>
-
-        <div className="flex flex-wrap items-center gap-5 pt-1 text-xs text-[var(--ink-muted)]">
-          <span className="inline-flex items-center gap-1.5">
-            <Clock className="h-4 w-4" aria-hidden="true" />
-            {course.totalDurationMin} mins total
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
-            {course.modules.length} modules · {lessonCount} lessons
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <User className="h-4 w-4" aria-hidden="true" />
-            {course.instructorName}
-          </span>
-        </div>
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <CoursePlayerClient
+          course={course}
+          isLoggedIn={Boolean(user)}
+          initialEnrolled={Boolean(enrollment)}
+          initialCompletedSlugs={enrollment?.completedLessonSlugs ?? []}
+          initialCertificateId={matchingCert?.certificateId ?? null}
+        />
       </div>
-
-      <CoursePlayerClient
-        course={course}
-        isLoggedIn={Boolean(user)}
-        initialEnrolled={Boolean(enrollment)}
-        initialCompletedSlugs={enrollment?.completedLessonSlugs ?? []}
-        initialCertificateId={matchingCert?.certificateId ?? null}
-      />
     </div>
   );
 }

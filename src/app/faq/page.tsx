@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SEED_FAQS } from "@/lib/catalog/courses";
+import { PageHeroHeader } from "@/components/layout/page-hero-header";
 import { FaqAccordion } from "@/components/public/faq-accordion";
-import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -11,14 +11,17 @@ export const metadata: Metadata = {
 
 export default function FaqPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-8 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="space-y-2">
-        <Badge>Help Centre</Badge>
-        <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight text-[var(--ink-primary)]">
-          Frequently asked questions
-        </h1>
+    <div>
+      <PageHeroHeader
+        badge="Help Centre"
+        title="Frequently asked"
+        highlight="questions."
+        description="Clear answers on courses, Email OTP sign-in, instructor onboarding, pricing, and verified certificates."
+        maxWidthClass="max-w-4xl"
+      />
+      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+        <FaqAccordion items={SEED_FAQS} />
       </div>
-      <FaqAccordion items={SEED_FAQS} />
     </div>
   );
 }

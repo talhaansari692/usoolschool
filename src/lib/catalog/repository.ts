@@ -28,6 +28,10 @@ export interface CourseQueryOptions {
 
 export interface AdminCourseRecord extends CatalogCourse {
   status: CourseStatus;
+  createdByUserId?: string;
+  reviewNotes?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
   updatedAt?: string;
 }
 
@@ -35,6 +39,8 @@ export interface EnrollmentSummary {
   courseSlug: string;
   progressPercent: number;
   completedLessonSlugs: string[];
+  lastWatchedLessonSlug?: string;
+  lastAccessedAt?: string;
   enrolledAt: string;
   completedAt?: string;
 }
@@ -102,6 +108,10 @@ function mapCourseDoc(d: ICourse): AdminCourseRecord {
       })),
     })),
     status: d.status,
+    createdByUserId: d.createdByUserId ? String(d.createdByUserId) : undefined,
+    reviewNotes: d.reviewNotes ?? undefined,
+    reviewedBy: d.reviewedBy ?? undefined,
+    reviewedAt: d.reviewedAt ? new Date(d.reviewedAt).toISOString() : undefined,
     updatedAt: d.updatedAt ? new Date(d.updatedAt).toISOString() : undefined,
   };
 }
@@ -213,20 +223,26 @@ export async function getPublishedCourses(
   return filterAndSortCourses(SEED_COURSES, options);
 }
 
-export async function getAllCoursesForAdmin(): Promise<AdminCourseRecord[]> {
+export async function getAllCoursesForAdmin(
+  createdByUserId?: string
+): Promise<AdminCourseRecord[]> {
   if (isDatabaseConfigured()) {
     try {
       await connectToDatabase();
-      const docs = await CourseModel.find({})
+      const filter = createdByUserId ? { createdByUserId } : {};
+      const docs = await CourseModel.find(filter)
         .sort({ updatedAt: -1, createdAt: -1 })
         .lean<ICourse[]>();
 
-      if (docs.length > 0) {
+      if (docs.length > 0 || createdByUserId) {
         return docs.map(mapCourseDoc);
       }
     } catch {
       // Graceful fallback
     }
+  }
+  if (createdByUserId) {
+    return [];
   }
   return SEED_COURSES.map((course) => ({
     ...course,
@@ -245,7 +261,13 @@ export async function getActiveInstructors(): Promise<CatalogInstructor[]> {
   if (isDatabaseConfigured()) {
     try {
       await connectToDatabase();
-      const docs = await InstructorModel.find({ isActive: true })
+      const docs = await InstructorModel.find({
+        isActive: true,
+        $or: [
+          { approvalStatus: "APPROVED" },
+          { approvalStatus: { $exists: false } },
+        ],
+      })
         .sort({ order: 1, createdAt: 1 })
         .lean<IInstructor[]>();
 
@@ -320,6 +342,10 @@ export async function getUserEnrollments(
       courseSlug: d.courseSlug,
       progressPercent: d.progressPercent,
       completedLessonSlugs: d.completedLessonSlugs ?? [],
+      lastWatchedLessonSlug: d.lastWatchedLessonSlug ?? undefined,
+      lastAccessedAt: d.lastAccessedAt
+        ? new Date(d.lastAccessedAt).toISOString()
+        : undefined,
       enrolledAt: new Date(d.enrolledAt).toISOString(),
       completedAt: d.completedAt
         ? new Date(d.completedAt).toISOString()

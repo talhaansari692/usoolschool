@@ -3,7 +3,9 @@ import { CategoryModel } from "./models/category";
 import { CourseModel } from "./models/course";
 import { InstructorModel } from "./models/instructor";
 import { LiveClassModel } from "./models/engagement";
+import { CommunityPostModel } from "./models/community";
 import { UserModel } from "./models/user";
+import { SEED_COMMUNITY_POSTS } from "@/lib/community/posts";
 import {
   SEED_CATEGORIES,
   SEED_COURSES,
@@ -65,6 +67,31 @@ export async function seedDatabase() {
       },
       { upsert: true, new: true }
     );
+  }
+
+  const existingPosts = await CommunityPostModel.countDocuments();
+  if (existingPosts === 0) {
+    for (const post of SEED_COMMUNITY_POSTS) {
+      await CommunityPostModel.create({
+        authorId: "seed-system",
+        authorName: post.authorName,
+        authorRole: post.authorRole,
+        title: post.title,
+        body: post.body,
+        categorySlug: post.categorySlug,
+        categoryNameEn: post.categoryNameEn,
+        postType: post.postType,
+        likesCount: post.likesCount,
+        likedByUserIds: [],
+        replies: post.replies.map((r) => ({
+          authorId: "seed-system",
+          authorName: r.authorName,
+          authorRole: r.authorRole,
+          body: r.body,
+          createdAt: new Date(r.createdAtIso),
+        })),
+      });
+    }
   }
 
   await UserModel.findOneAndUpdate(

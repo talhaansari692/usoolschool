@@ -1,6 +1,8 @@
 export const BRAND = {
   name: "Usool School",
-  tagline: "Learn anything. Grow everywhere.",
+  tagline: "Learn from the Doers.",
+  subTagline: "Real People. Real Skills. Real Learning.",
+  practicalTagline: "Only Practical Skills, No Theory — Learn More, Understand More.",
   poweredByLabel: "Powered by",
   parentName: "F2 Fintech",
   parentUrl: "https://f2fintech.com",
@@ -9,6 +11,8 @@ export const BRAND = {
   address:
     "Second Floor, Office 201, C-127, AGS Park, C Block, Sector 63, Noida, Uttar Pradesh 201301",
   primaryHex: "#1d2ebd",
+  emeraldHex: "#15803d",
+  amberHex: "#ea580c",
   navyHex: "#0f1c6b",
   disclaimer:
     "Usool School provides educational content only, not professional advice.",
@@ -22,31 +26,31 @@ export const BRAND = {
 } as const;
 
 export const PRIMARY_NAV_LINKS = [
-  { href: "/courses", label: "Courses" },
+  { href: "/", label: "Home" },
+  { href: "/courses", label: "Explore Skills" },
   { href: "/live-classes", label: "Live Classes" },
-  { href: "/instructors", label: "Instructors" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/blog", label: "Articles" },
-  { href: "/about", label: "About" },
+  { href: "/become-instructor", label: "Become a Trainer" },
+  { href: "/community", label: "Community" },
+  { href: "/instructors", label: "Trainers" },
 ] as const;
 
 export const FOOTER_COLUMNS = [
   {
-    title: "Learn",
+    title: "Learn & Practice",
     links: [
-      { href: "/courses", label: "All Courses" },
-      { href: "/live-classes", label: "Live Classes" },
-      { href: "/instructors", label: "Instructors" },
-      { href: "/blog", label: "Articles" },
+      { href: "/courses", label: "Explore Skills" },
+      { href: "/live-classes", label: "Live Workshops" },
+      { href: "/community", label: "Usool Community" },
+      { href: "/instructors", label: "Meet the Doers" },
     ],
   },
   {
-    title: "Platform",
+    title: "Teach & Grow",
     links: [
+      { href: "/become-instructor", label: "Become a Trainer" },
       { href: "/about", label: "About Usool School" },
       { href: "/pricing", label: "Pricing & Plans" },
-      { href: "/faq", label: "FAQ" },
-      { href: "/contact", label: "Contact" },
+      { href: "/contact", label: "Contact Us" },
     ],
   },
   {

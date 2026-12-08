@@ -38,20 +38,18 @@ const dmSans = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: `${BRAND.name} | Practical Education for Everyday India`,
+    default: `${BRAND.name} | ${BRAND.tagline}`,
     template: `%s | ${BRAND.name}`,
   },
-  description:
-    "Structured courses and live classes across career skills, business, academics, and finance — explained in plain language. Powered by F2 Fintech.",
+  description: `${BRAND.tagline} Structured courses and live classes across career skills, business, academics, and finance. Powered by F2 Fintech.`,
   applicationName: BRAND.name,
   icons: {
     icon: [{ url: BRAND.logos.favicon, type: "image/webp" }],
     apple: [{ url: BRAND.logos.favicon, type: "image/webp" }],
   },
   openGraph: {
-    title: `${BRAND.name} | Practical Education for Everyday India`,
-    description:
-      "Plain-language courses and live classes across career skills, business, academics, and personal finance. Powered by F2 Fintech.",
+    title: `${BRAND.name} | ${BRAND.tagline}`,
+    description: `${BRAND.tagline} Plain-language courses and live classes across career skills, business, academics, and personal finance. Powered by F2 Fintech.`,
     type: "website",
     locale: "en_IN",
     siteName: BRAND.name,

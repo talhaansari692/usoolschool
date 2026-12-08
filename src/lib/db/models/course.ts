@@ -51,6 +51,10 @@ export interface ICourse extends Document {
   totalDurationMin: number;
   avgRating: number;
   reviewCount: number;
+  createdByUserId?: mongoose.Types.ObjectId;
+  reviewNotes?: string;
+  reviewedBy?: string;
+  reviewedAt?: Date;
   publishedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -123,6 +127,10 @@ const CourseSchema = new Schema<ICourse>(
     totalDurationMin: { type: Number, default: 0 },
     avgRating: { type: Number, default: 0 },
     reviewCount: { type: Number, default: 0 },
+    createdByUserId: { type: Schema.Types.ObjectId, ref: "User", index: true },
+    reviewNotes: { type: String, trim: true },
+    reviewedBy: { type: String, trim: true },
+    reviewedAt: { type: Date },
     publishedAt: { type: Date },
   },
   { timestamps: true }

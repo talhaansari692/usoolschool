@@ -1,6 +1,7 @@
 import mongoose, { Schema, type Document, type Model } from "mongoose";
 
 export type UserRole = "LEARNER" | "INSTRUCTOR" | "ADMIN";
+export type AccountIntent = "LEARNER" | "INSTRUCTOR";
 export type PreferredLanguage = "EN" | "HI";
 export type LiteracyLevel = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
 
@@ -10,6 +11,7 @@ export interface IUser extends Document {
   phone?: string;
   image?: string;
   role: UserRole;
+  accountIntent?: AccountIntent;
   emailVerifiedAt?: Date;
   preferredLanguage: PreferredLanguage;
   city?: string;
@@ -47,6 +49,10 @@ const UserSchema = new Schema<IUser>(
       enum: ["LEARNER", "INSTRUCTOR", "ADMIN"],
       default: "LEARNER",
       required: true,
+    },
+    accountIntent: {
+      type: String,
+      enum: ["LEARNER", "INSTRUCTOR"],
     },
     emailVerifiedAt: { type: Date },
     preferredLanguage: {

@@ -15,6 +15,18 @@ export async function PATCH(
 
   const { slug } = await params;
 
+  const existing = await CourseModel.findOne({ slug });
+  if (!existing) {
+    return jsonError("Course not found.", 404);
+  }
+
+  if (
+    guard.user.role === "INSTRUCTOR" &&
+    String(existing.createdByUserId ?? "") !== guard.user.id
+  ) {
+    return jsonError("You can only edit courses you created.", 403);
+  }
+
   let body: unknown;
   try {
     body = await req.json();
@@ -60,7 +72,10 @@ export async function PATCH(
     updates.isFree = pricePaise <= 0;
   }
 
-  if (data.status !== undefined) {
+  if (guard.user.role === "INSTRUCTOR") {
+    // Any instructor edit or submission requires Admin verification before going live.
+    updates.status = data.status === "DRAFT" ? "DRAFT" : "PENDING_REVIEW";
+  } else if (data.status !== undefined) {
     updates.status = data.status;
     if (data.status === "PUBLISHED") {
       updates.publishedAt = new Date();

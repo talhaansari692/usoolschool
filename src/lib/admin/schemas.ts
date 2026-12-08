@@ -91,6 +91,22 @@ export const courseInputSchema = z.object({
 
 export const coursePatchSchema = courseInputSchema.partial();
 
+export const instructorApplicationSchema = z.object({
+  name: z.string().trim().min(2, "Full name is required.").max(80),
+  role: z.string().trim().min(2, "Your title or role is required.").max(100),
+  city: z.string().trim().min(2, "City is required.").max(80),
+  specialty: z.string().trim().min(3, "Specialty is required.").max(140),
+  categorySlug: z.string().trim().min(2, "Primary category is required."),
+  bio: z.string().trim().min(15, "Short bio (15+ chars) is required.").max(600),
+  photoUrl: optionalHttpUrl,
+  sampleVideoUrl: optionalHttpUrl,
+});
+
+export const courseReviewSchema = z.object({
+  decision: z.enum(["APPROVE", "REJECT"]),
+  reviewNotes: z.string().trim().max(500).optional(),
+});
+
 export const liveClassInputSchema = z.object({
   slug: z.string().trim().min(2).max(100).optional(),
   titleEn: z.string().trim().min(4, "Session title is required.").max(160),

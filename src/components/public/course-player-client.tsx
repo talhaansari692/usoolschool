@@ -145,7 +145,7 @@ export function CoursePlayerClient({
       description: orderData.courseTitle,
       order_id: orderData.orderId,
       prefill: orderData.prefill,
-      theme: { color: "#1d2ebd" },
+      theme: { color: "#065f46" },
       handler: (response: {
         razorpay_order_id: string;
         razorpay_payment_id: string;
@@ -297,6 +297,16 @@ export function CoursePlayerClient({
                     key={parsedVideo.src}
                     controls
                     preload="metadata"
+                    onEnded={() => {
+                      if (
+                        enrolled &&
+                        activeLesson &&
+                        !completedSlugs.includes(activeLesson.slug) &&
+                        !busy
+                      ) {
+                        void toggleLessonComplete(activeLesson.slug);
+                      }
+                    }}
                     className="aspect-video w-full rounded-xl bg-black"
                     src={parsedVideo.src}
                   />

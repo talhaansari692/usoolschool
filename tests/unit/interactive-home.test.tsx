@@ -4,8 +4,9 @@ import { HeroBannerCarousel } from "@/components/public/hero-banner-carousel";
 import { InstructorAvatar } from "@/components/public/instructor-avatar";
 import { InteractiveHeroPreview } from "@/components/public/interactive-hero-preview";
 import { InteractiveStoryGallery } from "@/components/public/interactive-story-gallery";
+import { LandingScrollShowcase } from "@/components/public/landing-scroll-showcase";
 import { matchCoursesByInterest } from "@/lib/ai/course-matcher";
-import { SEED_COURSES, SEED_INSTRUCTORS } from "@/lib/catalog/courses";
+import { SEED_CATEGORIES, SEED_COURSES, SEED_INSTRUCTORS } from "@/lib/catalog/courses";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -19,9 +20,21 @@ describe("Interactive Home Showcase, AI Matcher & Components", () => {
   it("renders clean hero with AI interest finder and suggests matching courses", async () => {
     render(<HeroBannerCarousel />);
     expect(
-      screen.getByRole("heading", { name: /Learn faster\. Grow further\./i })
+      screen.getByRole("heading", { name: /Learn from the Doers\./i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Real People\. Real Skills\. Real Learning\./i)
     ).toBeInTheDocument();
     expect(screen.queryByText(/Powered by/i)).not.toBeInTheDocument();
+
+    const videos = document.querySelectorAll("video");
+    expect(videos.length).toBeGreaterThan(0);
+    for (const video of videos) {
+      expect(video).toHaveAttribute("src", "/videos/hero-doers-loop.mp4");
+      expect(video.loop).toBe(true);
+      expect(video.muted).toBe(true);
+      expect(video.playbackRate).toBe(0.75);
+    }
 
     const input = screen.getByLabelText("Type your learning interest");
     fireEvent.change(input, { target: { value: "Excel" } });
@@ -101,35 +114,30 @@ describe("Interactive Home Showcase, AI Matcher & Components", () => {
     expect(screen.getByText("MK")).toBeInTheDocument();
   });
 
-  it("renders non-looping hero video background, voice toggle, and top-aligned 3D elements", () => {
-    const playSpy = vi
-      .spyOn(HTMLMediaElement.prototype, "play")
-      .mockImplementation(() => Promise.resolve());
-
-    const { container } = render(<HeroBannerCarousel />);
-
-    const video = container.querySelector("video");
-    expect(video).not.toBeNull();
-    expect(video).toHaveAttribute(
-      "src",
-      "/Woman_and_man_conversing_7bb5cf48_1080p.mp4"
+  it("renders LandingScrollShowcase bento categories, practical lessons, pillars, and Doers strip", () => {
+    render(
+      <LandingScrollShowcase
+        categories={SEED_CATEGORIES}
+        courses={SEED_COURSES}
+      />
     );
-    expect(video).not.toHaveAttribute("loop");
 
-    const floaters = Array.from(
-      container.querySelectorAll("[data-hero-float]")
-    );
-    expect(floaters).toHaveLength(4);
-    for (const el of floaters) {
-      expect(el.className).toMatch(/\btop-/);
-      expect(el.className).not.toMatch(/\bbottom-/);
-    }
+    expect(
+      screen.getByRole("heading", { name: /Explore Skills Categories/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /Popular Practical Lessons/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText("Watch & Learn")).toBeInTheDocument();
+    expect(screen.getByText("Practice & Apply")).toBeInTheDocument();
+    expect(screen.getByText("Join the Community")).toBeInTheDocument();
+    expect(screen.getAllByText("Become a Trainer").length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(/Ready to Start Your Learning Journey\?/i)
+    ).toBeInTheDocument();
 
-    const voiceBtn = screen.getByRole("button", {
-      name: /welcome voice|replay welcome video/i,
-    });
-    expect(voiceBtn).toBeInTheDocument();
-
-    playSpy.mockRestore();
+    const moreBtn = screen.getByRole("button", { name: /More/i });
+    fireEvent.click(moreBtn);
+    expect(screen.getByText("Show Top 5")).toBeInTheDocument();
   });
 });

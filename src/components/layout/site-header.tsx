@@ -73,15 +73,25 @@ export function SiteHeader({
           aria-label="Primary navigation"
           className="hidden items-center gap-1 lg:flex"
         >
-          {PRIMARY_NAV_LINKS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)]"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {PRIMARY_NAV_LINKS.map((item) => {
+            const active =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname?.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={
+                  active
+                    ? "whitespace-nowrap rounded-full bg-emerald-800 px-3.5 py-1.5 text-sm font-semibold text-white transition-colors"
+                    : "whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-emerald-50 hover:text-emerald-900 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-200"
+                }
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -96,6 +106,11 @@ export function SiteHeader({
                     Dashboard
                   </Link>
                 </Button>
+                {user.role === "INSTRUCTOR" && (
+                  <Button variant="secondary" size="sm" asChild>
+                    <Link href="/instructor">Trainer Studio</Link>
+                  </Button>
+                )}
                 {user.role === "ADMIN" && (
                   <Button variant="secondary" size="sm" asChild>
                     <Link href="/admin">
@@ -108,11 +123,15 @@ export function SiteHeader({
               </>
             ) : (
               <>
-                <Button variant="ghost" size="sm" asChild>
+                <Button variant="outline" size="sm" className="rounded-full" asChild>
                   <Link href="/login">Sign in</Link>
                 </Button>
-                <Button size="sm" asChild>
-                  <Link href="/courses">Explore courses</Link>
+                <Button
+                  size="sm"
+                  className="rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-xs hover:from-amber-600 hover:to-orange-600"
+                  asChild
+                >
+                  <Link href="/courses">Explore skills</Link>
                 </Button>
               </>
             )}

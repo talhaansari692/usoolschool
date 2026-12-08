@@ -5,6 +5,9 @@ export const CATEGORY_TYPES = [
   "FINANCE",
   "TECHNOLOGY",
   "CREATIVE",
+  "TRADES",
+  "LIFESTYLE",
+  "PERSONAL",
   "GENERAL",
 ] as const;
 
@@ -19,6 +22,15 @@ export const CATEGORY_ICONS = [
   "Layers",
   "Video",
   "Sparkles",
+  "Wrench",
+  "Utensils",
+  "Palette",
+  "Sprout",
+  "Car",
+  "HeartPulse",
+  "Hammer",
+  "Landmark",
+  "MessageSquare",
 ] as const;
 
 export type CategoryIcon = (typeof CATEGORY_ICONS)[number];

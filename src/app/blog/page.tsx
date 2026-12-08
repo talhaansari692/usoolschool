@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { PageHeroHeader } from "@/components/layout/page-hero-header";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -42,38 +43,42 @@ const STARTER_GUIDES = [
 
 export default function BlogPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-8 max-w-2xl space-y-2">
-        <Badge>Reading Room</Badge>
-        <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight text-[var(--ink-primary)]">
-          Practical guides &amp; explainers
-        </h1>
-        <p className="text-sm text-[var(--ink-muted)] sm:text-base">
-          Short reading notes linked directly to our structured courses.
-        </p>
-      </div>
+    <div>
+      <PageHeroHeader
+        badge="Reading Room"
+        title="Practical guides &"
+        highlight="explainers."
+        description="Short reading notes linked directly to our structured hands-on courses."
+        maxWidthClass="max-w-6xl"
+      />
 
-      <div className="grid gap-6 md:grid-cols-3">
-        {STARTER_GUIDES.map((guide) => (
-          <Card key={guide.title} className="flex flex-col justify-between">
-            <CardHeader>
-              <Badge className="w-fit">{guide.tag}</Badge>
-              <CardTitle className="mt-3">{guide.title}</CardTitle>
-              <CardDescription className="leading-relaxed">
-                {guide.summary}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Link
-                href={guide.courseHref}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--primary)] hover:underline"
-              >
-                Open related course
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </CardContent>
-          </Card>
-        ))}
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="grid gap-6 md:grid-cols-3">
+          {STARTER_GUIDES.map((guide) => (
+            <Card key={guide.title} className="glass-bento flex flex-col justify-between overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="h-1.5 w-full bg-gradient-to-r from-emerald-700 via-emerald-500 to-orange-500"
+              />
+              <CardHeader>
+                <Badge className="w-fit">{guide.tag}</Badge>
+                <CardTitle className="mt-3">{guide.title}</CardTitle>
+                <CardDescription className="leading-relaxed">
+                  {guide.summary}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Link
+                  href={guide.courseHref}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--primary)] hover:underline"
+                >
+                  Open related course
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -13,9 +13,16 @@ export function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-5">
           <div className="space-y-4 lg:col-span-2">
             <UsoolWordmark />
+            <p className="text-sm font-semibold text-[var(--ink-primary)]">
+              {BRAND.tagline}{" "}
+              <span className="font-normal text-[var(--ink-muted)]">
+                {BRAND.subTagline}
+              </span>
+            </p>
             <p className="max-w-sm text-sm leading-relaxed text-[var(--ink-muted)]">
-              Practical, jargon-free learning across skills, business,
-              academics, and finance — built for learners across India.
+              A global community-driven practical learning platform where real
+              practitioners teach what they do every day — from home repairs and
+              cooking to finance, business, and technology.
             </p>
             <div className="pt-1">
               <PoweredByF2 />
@@ -70,7 +77,7 @@ export function SiteFooter() {
             </a>
             . All rights reserved.
           </p>
-          <p>English · हिन्दी (i18n-ready)</p>
+          <p>Together, let&apos;s build a more skilled and self-reliant community.</p>
         </div>
       </div>
     </footer>

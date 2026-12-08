@@ -13,24 +13,26 @@ export const metadata: Metadata = {
 
 export default function VerifyIndexPage() {
   return (
-    <div className="mx-auto max-w-xl px-4 py-16 sm:px-6 lg:px-8">
-      <Card>
-        <CardHeader className="space-y-2">
-          <Badge className="w-fit">Certificate Verification</Badge>
-          <CardTitle className="flex items-center gap-2 text-2xl">
-            <ShieldCheck className="h-6 w-6 text-[var(--primary)]" aria-hidden="true" />
-            Verify an Usool School certificate
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-5 text-sm text-[var(--ink-secondary)]">
-          <p>
-            Enter a certificate ID below or scan the QR code printed on the
-            learner&apos;s completion certificate.
-          </p>
-          <VerifyCertificateLookup />
-          <PoweredByF2 size="sm" />
-        </CardContent>
-      </Card>
+    <div className="bg-gradient-to-br from-[#fafcf9] via-white to-[#eef7f1] dark:from-[#071510] dark:via-[#0b1915] dark:to-[#0d1f18]">
+      <div className="mx-auto max-w-xl px-4 py-16 sm:px-6 lg:px-8">
+        <Card className="glass-bento">
+          <CardHeader className="space-y-2">
+            <Badge className="w-fit">Certificate Verification</Badge>
+            <CardTitle className="flex items-center gap-2 text-2xl">
+              <ShieldCheck className="h-6 w-6 text-[var(--primary)]" aria-hidden="true" />
+              Verify an Usool School certificate
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-5 text-sm text-[var(--ink-secondary)]">
+            <p>
+              Enter a certificate ID below or scan the QR code printed on the
+              learner&apos;s completion certificate.
+            </p>
+            <VerifyCertificateLookup />
+            <PoweredByF2 size="sm" />
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
