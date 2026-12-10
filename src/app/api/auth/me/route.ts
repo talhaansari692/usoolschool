@@ -22,9 +22,12 @@ const updateProfileSchema = z
       .max(80)
       .optional(),
     accountIntent: z.enum(["LEARNER", "INSTRUCTOR"]).optional(),
+    city: z.string().trim().max(80).optional(),
+    occupation: z.string().trim().max(80).optional(),
+    preferredLanguage: z.enum(["EN", "HI"]).optional(),
   })
   .refine(
-    (data) => data.name !== undefined || data.accountIntent !== undefined,
+    (data) => Object.keys(data).length > 0,
     { message: "Please provide profile details to update." }
   );
 
@@ -59,18 +62,10 @@ export async function PATCH(req: NextRequest) {
   }
 
   await connectToDatabase();
-  const updates: Record<string, unknown> = {};
-  if (parsed.data.name !== undefined) {
-    updates.name = parsed.data.name;
-  }
-  if (parsed.data.accountIntent !== undefined) {
-    updates.accountIntent = parsed.data.accountIntent;
-  }
-
   const updated = await UserModel.findByIdAndUpdate(
     current.id,
-    { $set: updates },
-    { new: true }
+    { $set: parsed.data },
+    { new: true, runValidators: true }
   );
 
   if (!updated) {

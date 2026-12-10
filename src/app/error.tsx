@@ -16,7 +16,7 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center justify-center px-4 py-24 text-center">
+    <div data-tone="coral" className="editorial-panel mx-4 my-10 flex max-w-xl flex-col items-center justify-center rounded-2xl px-5 py-16 text-center sm:mx-auto">
       <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--error-border)] bg-[var(--error-bg)] text-[var(--error)]">
         <AlertTriangle className="h-6 w-6" aria-hidden="true" />
       </span>

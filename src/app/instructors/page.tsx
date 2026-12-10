@@ -28,6 +28,7 @@ export default async function InstructorsPage() {
   return (
     <div>
       <PageHeroHeader
+        tone="coral"
         badge="Meet the Doers"
         title="Learn from practitioners who"
         highlight="explain clearly."

@@ -21,11 +21,19 @@ pnpm dev
 
 To enable Email OTP login, onboarding persistence, newsletter, and contact submissions:
 1. Start MongoDB (`docker compose up -d mongodb redis` or set `DATABASE_URL` in `.env` to your MongoDB Atlas URI).
-2. Seed the 6 Indian courses, live classes, and starter roles:
+2. Seed the courses and starter roles:
    ```bash
    pnpm db:seed
    ```
 3. Open `http://localhost:3000` (Landing Page) and `http://localhost:3000/login` (Email OTP).
+
+## Live classes
+
+Instructors schedule classes from **Instructor Studio → Live Classes** with an IST start time, seat limit, price, and HTTPS meeting link. Learners reserve seats and join from **Dashboard → Live Classes**. For older classes, an administrator can add a meeting link to open registration. Paid seats use Razorpay Payment Links with the existing `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. The checkout link expires after 15 minutes or when the class starts, whichever comes first. A paid booking is confirmed after Razorpay verifies the full amount.
+
+Set `NEXT_PUBLIC_APP_URL` to the app’s public URL and configure SMTP or Resend. A confirmed booking queues a confirmation and a reminder 30 minutes before class. Bookings made close to the start receive a later reminder when time permits. Local development and Docker Compose process jobs automatically. On a long-lived production Node server, set `LIVE_CLASS_EMAIL_POLLING=true`.
+
+On Amplify, set a random `LIVE_CLASS_EMAIL_JOB_SECRET` of at least 32 characters. Configure a scheduler to send a `POST` to `/api/internal/live-class-emails` every minute with `Authorization: Bearer <LIVE_CLASS_EMAIL_JOB_SECRET>`. Use a scheduler with a 60-second HTTP timeout, such as EventBridge Scheduler invoking a Lambda that makes the HTTPS request. That endpoint processes queued emails and reconciles pending Razorpay checkouts if the learner closes the payment page before returning.
 
 ## Quality Checks
 - `pnpm lint` — ESLint

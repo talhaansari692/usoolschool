@@ -3,17 +3,19 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import type { CatalogCategory, CatalogCourse } from "@/lib/catalog/courses";
-import { CourseCard } from "@/components/public/course-card";
+import { CourseCard, type EnrolledCourseLink } from "@/components/public/course-card";
 import { Button } from "@/components/ui/button";
 
 export function CourseCatalogClient({
   courses,
   categories: availableCategories,
   initialCategory = "all",
+  enrolledCourses = {},
 }: {
   courses: CatalogCourse[];
   categories?: CatalogCategory[];
   initialCategory?: string;
+  enrolledCourses?: Record<string, EnrolledCourseLink>;
 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(initialCategory || "all");
@@ -170,7 +172,7 @@ export function CourseCatalogClient({
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((course) => (
-            <CourseCard key={course.slug} course={course} />
+            <CourseCard key={course.slug} course={course} enrollment={enrolledCourses[course.slug]} />
           ))}
         </div>
       )}

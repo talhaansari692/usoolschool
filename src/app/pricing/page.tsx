@@ -55,6 +55,7 @@ export default function PricingPage() {
   return (
     <div>
       <PageHeroHeader
+        tone="blue"
         badge="Transparent Pricing"
         title="Pay only for the courses"
         highlight="you need."

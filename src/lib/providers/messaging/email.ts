@@ -13,6 +13,7 @@ async function sendWithSmtp(params: {
   to: string;
   subject: string;
   text: string;
+  messageId?: string;
 }): Promise<void> {
   const env = getServerEnv();
   const secure =
@@ -24,6 +25,9 @@ async function sendWithSmtp(params: {
     host: env.SMTP_HOST!.trim(),
     port: env.SMTP_PORT,
     secure,
+    connectionTimeout: 8_000,
+    greetingTimeout: 5_000,
+    socketTimeout: 15_000,
     ...(env.SMTP_USER && env.SMTP_PASS
       ? {
           auth: {
@@ -39,6 +43,7 @@ async function sendWithSmtp(params: {
     to: params.to,
     subject: params.subject,
     text: params.text,
+    messageId: params.messageId,
   });
 }
 
@@ -46,15 +51,41 @@ async function sendWithResend(params: {
   to: string;
   subject: string;
   text: string;
+  idempotencyKey?: string;
 }): Promise<void> {
   const env = getServerEnv();
   const resend = new Resend(env.RESEND_API_KEY!);
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from: env.EMAIL_FROM,
     to: params.to,
     subject: params.subject,
     text: params.text,
-  });
+  }, params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : undefined);
+  if (error) throw new Error("Resend rejected the email.");
+}
+
+export function isEmailConfigured() {
+  return isSmtpConfigured() || Boolean(getServerEnv().RESEND_API_KEY?.trim());
+}
+
+export async function sendLiveClassEmail(params: {
+  to: string;
+  subject: string;
+  text: string;
+  idempotencyKey: string;
+}) {
+  if (isSmtpConfigured()) {
+    await sendWithSmtp({
+      ...params,
+      messageId: `<${params.idempotencyKey}@usoolschool.in>`,
+    });
+    return;
+  }
+  if (getServerEnv().RESEND_API_KEY?.trim()) {
+    await sendWithResend(params);
+    return;
+  }
+  throw new Error("Live class email delivery is not configured.");
 }
 
 export async function sendOtpEmail(params: {

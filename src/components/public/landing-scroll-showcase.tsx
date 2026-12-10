@@ -60,55 +60,13 @@ const CATEGORY_ICON_MAP: Record<CategoryIcon, typeof BookOpen> = {
   MessageSquare,
 };
 
-const BENTO_CATEGORY_THEMES = [
-  "bg-gradient-to-b from-amber-50/95 to-amber-100/75 border-amber-200/80 text-amber-950 dark:from-amber-950/50 dark:to-amber-900/30 dark:border-amber-800/60 dark:text-amber-100",
-  "bg-gradient-to-b from-emerald-50/95 to-emerald-100/75 border-emerald-200/80 text-emerald-950 dark:from-emerald-950/50 dark:to-emerald-900/30 dark:border-emerald-800/60 dark:text-emerald-100",
-  "bg-gradient-to-b from-sky-50/95 to-sky-100/75 border-sky-200/80 text-sky-950 dark:from-sky-950/50 dark:to-sky-900/30 dark:border-sky-800/60 dark:text-sky-100",
-  "bg-gradient-to-b from-rose-50/95 to-rose-100/75 border-rose-200/80 text-rose-950 dark:from-rose-950/50 dark:to-rose-900/30 dark:border-rose-800/60 dark:text-rose-100",
-  "bg-gradient-to-b from-indigo-50/95 to-indigo-100/75 border-indigo-200/80 text-indigo-950 dark:from-indigo-950/50 dark:to-indigo-900/30 dark:border-indigo-800/60 dark:text-indigo-100",
-] as const;
+const CATEGORY_TONES = ["gold", "green", "blue", "coral", "linen"] as const;
 
 const PILLAR_CARDS = [
-  {
-    icon: PlayCircle,
-    title: "Watch & Learn",
-    description: "Easy-to-follow video lessons from real professionals.",
-    href: "/courses",
-    cardClass:
-      "bg-gradient-to-br from-emerald-50/95 to-teal-50/80 border-emerald-200/80 text-emerald-950 dark:from-emerald-950/50 dark:to-teal-950/40 dark:border-emerald-800/60 dark:text-emerald-100",
-    iconClass: "bg-emerald-600 text-white",
-    isOrange: false,
-  },
-  {
-    icon: CheckCircle2,
-    title: "Practice & Apply",
-    description: "Try it yourself with simple step-by-step guides.",
-    href: "/courses",
-    cardClass:
-      "bg-gradient-to-br from-sky-50/95 to-blue-50/80 border-sky-200/80 text-sky-950 dark:from-sky-950/50 dark:to-blue-950/40 dark:border-sky-800/60 dark:text-sky-100",
-    iconClass: "bg-sky-600 text-white",
-    isOrange: false,
-  },
-  {
-    icon: Users,
-    title: "Join the Community",
-    description: "Ask questions, share knowledge and help others.",
-    href: "/community",
-    cardClass:
-      "bg-gradient-to-br from-violet-50/95 to-purple-50/80 border-violet-200/80 text-violet-950 dark:from-violet-950/50 dark:to-purple-950/40 dark:border-violet-800/60 dark:text-violet-100",
-    iconClass: "bg-violet-600 text-white",
-    isOrange: false,
-  },
-  {
-    icon: Award,
-    title: "Become a Trainer",
-    description: "Share your skills, inspire others and earn.",
-    href: "/become-instructor",
-    cardClass:
-      "bg-gradient-to-br from-amber-500 to-orange-500 border-amber-400 text-white",
-    iconClass: "bg-white/25 text-white",
-    isOrange: true,
-  },
+  { icon: PlayCircle, title: "Watch & Learn", description: "Easy-to-follow video lessons from real professionals.", href: "/courses", tone: "green" },
+  { icon: CheckCircle2, title: "Practice & Apply", description: "Try it yourself with simple step-by-step guides.", href: "/courses", tone: "blue" },
+  { icon: Users, title: "Join the Community", description: "Ask questions, share knowledge and help others.", href: "/community", tone: "coral" },
+  { icon: Award, title: "Become a Trainer", description: "Share your skills, inspire others and earn.", href: "/become-instructor", tone: "gold" },
 ] as const;
 
 const DOERS_PORTRAIT_STRIP = [
@@ -257,10 +215,10 @@ export function LandingScrollShowcase({
   const featuredLessons = courses.slice(0, 5);
 
   return (
-    <div ref={rootRef} className="space-y-10 py-10">
+    <div ref={rootRef} className="space-y-12 py-12">
       {/* 1. Explore Skills Categories (Glassmorphism Pastel Bento Grid) */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 text-center">
+        <div className="mb-6">
           <h2 className="font-[family-name:var(--font-heading)] text-2xl font-extrabold tracking-tight text-emerald-950 sm:text-3xl dark:text-white">
             Explore Skills Categories
           </h2>
@@ -269,18 +227,21 @@ export function LandingScrollShowcase({
         <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
           {visibleCategories.map((cat, idx) => {
             const Icon = CATEGORY_ICON_MAP[cat.iconName] ?? BookOpen;
-            const theme =
-              BENTO_CATEGORY_THEMES[idx % BENTO_CATEGORY_THEMES.length];
+            const tone = CATEGORY_TONES[idx % CATEGORY_TONES.length];
             return (
               <Link
                 key={cat.slug}
                 href={`/courses?category=${encodeURIComponent(cat.slug)}`}
                 data-bento-reveal=""
-                className={`glass-bento flex flex-col items-center justify-center rounded-2xl border p-5 text-center ${theme}`}
+                data-tone={tone}
+                className="editorial-panel group flex flex-col items-start justify-between gap-5 rounded-2xl border border-border-subtle p-4 hover:border-border-strong sm:p-5"
               >
-                <span className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/85 shadow-xs dark:bg-slate-900/80">
-                  <Icon className="h-6 w-6 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
-                </span>
+                <div className="flex w-full items-start justify-between gap-1">
+                  <span className="editorial-emphasis inline-flex size-10 items-center justify-center rounded-xl bg-surface">
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                  <ArrowRight className="editorial-emphasis size-4 shrink-0 motion-safe:transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </div>
                 <span className="font-[family-name:var(--font-heading)] text-xs font-bold leading-snug sm:text-sm">
                   {cat.nameEn}
                 </span>
@@ -292,7 +253,8 @@ export function LandingScrollShowcase({
             type="button"
             onClick={() => setShowAllCategories((prev) => !prev)}
             data-bento-reveal=""
-            className="glass-bento flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-white/85 p-5 text-center text-[var(--ink-primary)] dark:bg-slate-900/75"
+            aria-expanded={showAllCategories}
+            className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-border-subtle bg-surface p-5 text-center text-ink hover:border-border-strong"
           >
             <span className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-emerald-800 dark:bg-slate-800 dark:text-emerald-300">
               <Plus className="h-5 w-5" aria-hidden="true" />
@@ -384,11 +346,12 @@ export function LandingScrollShowcase({
                 key={pillar.title}
                 href={pillar.href}
                 data-bento-reveal=""
-                className={`glass-bento flex items-center justify-between gap-3 rounded-2xl border p-4 ${pillar.cardClass}`}
+                data-tone={pillar.tone}
+                className="editorial-panel flex items-center justify-between gap-3 rounded-2xl border border-border-subtle p-4 hover:border-border-strong"
               >
                 <div className="flex items-start gap-3">
                   <span
-                    className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${pillar.iconClass}`}
+                    className="editorial-emphasis inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface"
                   >
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
@@ -401,11 +364,7 @@ export function LandingScrollShowcase({
                     </p>
                   </div>
                 </div>
-                {pillar.isOrange && (
-                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-orange-600 shadow-xs">
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                )}
+                <ArrowRight className="editorial-emphasis size-4 shrink-0" aria-hidden="true" />
               </Link>
             );
           })}

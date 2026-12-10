@@ -58,6 +58,7 @@ export default async function BecomeInstructorPage() {
   return (
     <div>
       <PageHeroHeader
+        tone="blue"
         badge="Become a Trainer"
         title="Teach practical skills as a"
         highlight="real Doer."

@@ -33,9 +33,11 @@ interface RecommendedSummary {
 export function OnboardingWizard({
   initialUser,
   initialRecommendations,
+  dashboardHref = "/dashboard",
 }: {
   initialUser: AuthenticatedUser;
   initialRecommendations: RecommendedSummary[];
+  dashboardHref?: string;
 }) {
   const router = useRouter();
   const initialStep = Math.min(Math.max(initialUser.onboardingStep + 1, 1), 4);
@@ -480,11 +482,11 @@ export function OnboardingWizard({
                 size="lg"
                 className="w-full"
                 onClick={() => {
-                  router.push("/dashboard");
+                  router.push(dashboardHref);
                   router.refresh();
                 }}
               >
-                Go to my dashboard
+                {dashboardHref === "/dashboard" ? "Go to my dashboard" : "Go to Live Classes"}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>

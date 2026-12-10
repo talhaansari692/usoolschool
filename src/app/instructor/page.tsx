@@ -21,6 +21,7 @@ export default async function InstructorPage() {
   return (
     <AdminConsoleClient
       userRole={user.role === "ADMIN" ? "INSTRUCTOR" : user.role}
+      canScheduleLiveClasses={user.role === "INSTRUCTOR"}
       userEmail={user.email}
       initialDbConnected={data.dbConnected}
       initialStats={data.stats}

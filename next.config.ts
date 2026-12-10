@@ -5,6 +5,14 @@ const nextConfig: NextConfig = {
     ? { output: "standalone" as const }
     : {}),
   poweredByHeader: false,
+  serverExternalPackages: ["pdfkit"],
+  outputFileTracingIncludes: {
+    "/api/certificates/*/download": ["./src/app/fonts/poppins-semibold-certificate.ttf"],
+  },
+  experimental: {
+    // Avoid the Fast Refresh reload loop after a dev server restart (vercel/next.js#100251).
+    turbopackFileSystemCacheForDev: false,
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

@@ -31,6 +31,21 @@ export const EnrollmentModel: Model<IEnrollment> =
   mongoose.models.Enrollment ??
   mongoose.model<IEnrollment>("Enrollment", EnrollmentSchema);
 
+export interface LiveClassRegistration {
+  userId: mongoose.Types.ObjectId;
+  registeredAt?: Date;
+  confirmationDueAt?: Date;
+  reminderDueAt?: Date;
+  payment?: {
+    reference: string;
+    amountPaise: number;
+    expiresAt: Date;
+    checkAt?: Date;
+    linkId?: string;
+    checkoutUrl?: string;
+  };
+}
+
 export interface ILiveClass extends Document {
   slug: string;
   titleEn: string;
@@ -43,8 +58,31 @@ export interface ILiveClass extends Document {
   isFree: boolean;
   pricePaise: number;
   topicTag: string;
+  createdByUserId?: mongoose.Types.ObjectId;
+  meetingUrl?: string;
+  registrations: LiveClassRegistration[];
   status: "SCHEDULED" | "LIVE" | "ENDED" | "CANCELLED";
 }
+
+const LiveClassRegistrationSchema = new Schema<LiveClassRegistration>(
+  {
+    userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    registeredAt: Date,
+    confirmationDueAt: Date,
+    reminderDueAt: Date,
+    payment: {
+      type: new Schema({
+        reference: { type: String, required: true },
+        amountPaise: { type: Number, required: true },
+        expiresAt: { type: Date, required: true },
+        checkAt: Date,
+        linkId: String,
+        checkoutUrl: String,
+      }, { _id: false }),
+    },
+  },
+  { _id: false }
+);
 
 const LiveClassSchema = new Schema<ILiveClass>(
   {
@@ -59,6 +97,9 @@ const LiveClassSchema = new Schema<ILiveClass>(
     isFree: { type: Boolean, default: true },
     pricePaise: { type: Number, default: 0 },
     topicTag: { type: String, required: true },
+    createdByUserId: { type: Schema.Types.ObjectId, ref: "User", index: true },
+    meetingUrl: { type: String, trim: true },
+    registrations: { type: [LiveClassRegistrationSchema], default: [] },
     status: {
       type: String,
       enum: ["SCHEDULED", "LIVE", "ENDED", "CANCELLED"],
@@ -67,6 +108,12 @@ const LiveClassSchema = new Schema<ILiveClass>(
   },
   { timestamps: true }
 );
+
+LiveClassSchema.index({ "registrations.userId": 1, startsAt: 1 });
+LiveClassSchema.index({ "registrations.confirmationDueAt": 1 }, { sparse: true });
+LiveClassSchema.index({ "registrations.reminderDueAt": 1 }, { sparse: true });
+LiveClassSchema.index({ "registrations.payment.checkAt": 1 }, { sparse: true });
+LiveClassSchema.index({ "registrations.payment.reference": 1 }, { sparse: true });
 
 export const LiveClassModel: Model<ILiveClass> =
   mongoose.models.LiveClass ??
@@ -91,6 +138,7 @@ export const NewsletterModel: Model<INewsletterSubscriber> =
   mongoose.model<INewsletterSubscriber>("NewsletterSubscriber", NewsletterSchema);
 
 export interface IContactMessage extends Document {
+  userId?: mongoose.Types.ObjectId;
   name: string;
   email: string;
   topic: string;
@@ -100,6 +148,7 @@ export interface IContactMessage extends Document {
 
 const ContactMessageSchema = new Schema<IContactMessage>(
   {
+    userId: { type: Schema.Types.ObjectId, ref: "User" },
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, lowercase: true, trim: true },
     topic: { type: String, required: true, trim: true },
@@ -107,6 +156,8 @@ const ContactMessageSchema = new Schema<IContactMessage>(
   },
   { timestamps: { createdAt: true, updatedAt: false } }
 );
+
+ContactMessageSchema.index({ userId: 1, createdAt: -1, _id: -1 });
 
 export const ContactMessageModel: Model<IContactMessage> =
   mongoose.models.ContactMessage ??

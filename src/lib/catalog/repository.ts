@@ -11,7 +11,6 @@ import {
   SEED_CATEGORIES,
   SEED_COURSES,
   SEED_INSTRUCTORS,
-  SEED_LIVE_CLASSES,
   type CatalogCategory,
   type CatalogCourse,
   type CatalogInstructor,
@@ -302,12 +301,12 @@ export async function getUpcomingLiveClasses(): Promise<CatalogLiveClass[]> {
   if (isDatabaseConfigured()) {
     try {
       await connectToDatabase();
-      const docs = await LiveClassModel.find({ status: "SCHEDULED" })
+      const docs = await LiveClassModel.find({ status: "SCHEDULED", startsAt: { $gt: new Date() } })
+        .select("-registrations -meetingUrl -createdByUserId")
         .sort({ startsAt: 1 })
         .lean();
 
-      if (docs.length > 0) {
-        return docs.map((d) => ({
+      return docs.map((d) => ({
           slug: d.slug,
           titleEn: d.titleEn,
           description: d.description,
@@ -319,14 +318,13 @@ export async function getUpcomingLiveClasses(): Promise<CatalogLiveClass[]> {
           isFree: d.isFree,
           pricePaise: d.pricePaise,
           topicTag: d.topicTag,
-        }));
-      }
+      }));
     } catch {
-      // Fall back gracefully when local MongoDB is not running yet
+      return [];
     }
   }
 
-  return SEED_LIVE_CLASSES;
+  return [];
 }
 
 export async function getUserEnrollments(
@@ -403,12 +401,16 @@ export async function getUserCertificates(
 }
 
 export async function getCertificateById(
-  certificateId: string
+  certificateId: string,
+  holderId?: string
 ): Promise<CertificateRecord | null> {
   if (!isDatabaseConfigured()) return null;
   try {
     await connectToDatabase();
-    const doc = await CertificateModel.findOne({ certificateId }).lean();
+    const doc = await CertificateModel.findOne({
+      certificateId,
+      ...(holderId === undefined ? {} : { userId: holderId }),
+    }).lean();
     if (!doc) return null;
     return {
       certificateId: doc.certificateId,
@@ -426,7 +428,8 @@ export async function getCertificateById(
 
 export function recommendCoursesForProfile(
   goals: string[],
-  literacyLevel?: CourseLevel
+  literacyLevel?: CourseLevel,
+  catalog = SEED_COURSES
 ): CatalogCourse[] {
   const goalMap: Record<string, string[]> = {
     "career-skills": ["workplace-communication-and-excel"],
@@ -447,17 +450,17 @@ export function recommendCoursesForProfile(
     }
   }
 
-  const picked = SEED_COURSES.filter((c) => matchedSlugs.has(c.slug));
+  const picked = catalog.filter((c) => matchedSlugs.has(c.slug));
   if (picked.length >= 3) {
     return picked.slice(0, 3);
   }
 
-  const levelMatches = SEED_COURSES.filter(
+  const levelMatches = catalog.filter(
     (c) =>
       !matchedSlugs.has(c.slug) &&
       (!literacyLevel || c.level === literacyLevel)
   );
-  const remainder = SEED_COURSES.filter(
+  const remainder = catalog.filter(
     (c) => !matchedSlugs.has(c.slug) && !levelMatches.includes(c)
   );
 

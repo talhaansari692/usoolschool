@@ -56,7 +56,13 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  let phase: "config" | "database" | "delivery" = "config";
   try {
+    const ttlMinutes = getServerEnv().OTP_TTL_MINUTES;
+    const code = generateOtpCode();
+    const codeHash = hashOtpCode(email, code);
+
+    phase = "database";
     await connectToDatabase();
 
     // Invalidate previous unused OTPs for this email
@@ -64,10 +70,6 @@ export async function POST(req: NextRequest) {
       { email, consumed: false },
       { $set: { consumed: true } }
     );
-
-    const ttlMinutes = getServerEnv().OTP_TTL_MINUTES;
-    const code = generateOtpCode();
-    const codeHash = hashOtpCode(email, code);
 
     await OtpTokenModel.create({
       email,
@@ -77,6 +79,7 @@ export async function POST(req: NextRequest) {
       consumed: false,
     });
 
+    phase = "delivery";
     const delivery = await sendOtpEmail({ email, code, ttlMinutes });
     if (!delivery.delivered) {
       logger.error("auth.otp.delivery_failed");
@@ -90,10 +93,14 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     logger.error("auth.otp.send_error", {
-      reason: err instanceof Error ? err.message : "unknown",
+      phase,
+      errorType: err instanceof Error ? err.constructor.name : "unknown",
     });
+    if (phase === "delivery") {
+      return jsonError("Unable to send verification code right now.", 502);
+    }
     return jsonError(
-      "Could not connect to the database. Please ensure MongoDB is running.",
+      "Sign-in is temporarily unavailable. Please try again shortly.",
       503
     );
   }

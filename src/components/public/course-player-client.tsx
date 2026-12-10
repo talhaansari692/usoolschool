@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Award,
   BookOpen,
@@ -42,30 +43,35 @@ function lessonIcon(type: string) {
 export function CoursePlayerClient({
   course,
   isLoggedIn,
-  initialEnrolled,
+  initialEnrolled: enrolled,
   initialCompletedSlugs,
   initialCertificateId,
+  initialLessonSlug,
 }: {
   course: CatalogCourse;
   isLoggedIn: boolean;
   initialEnrolled: boolean;
   initialCompletedSlugs: string[];
   initialCertificateId: string | null;
+  initialLessonSlug?: string;
 }) {
+  const router = useRouter();
   const allLessons = course.modules.flatMap((m) => m.lessons);
-  const firstUnlockedLesson =
-    allLessons.find((l) => initialEnrolled || l.isFreePreview) ?? null;
-
-  const [enrolled, setEnrolled] = useState(initialEnrolled);
+  const playerPane = useRef<HTMLDivElement>(null);
   const [completedSlugs, setCompletedSlugs] = useState<string[]>(
     initialCompletedSlugs
   );
   const [certificateId, setCertificateId] = useState<string | null>(
     initialCertificateId
   );
-  const [activeLesson, setActiveLesson] = useState<ILessonItem | null>(
-    firstUnlockedLesson
-  );
+  const [activeLesson, setActiveLesson] = useState<ILessonItem | null>(() => {
+    if (!enrolled) return null;
+    return allLessons.find((lesson) => lesson.slug === initialLessonSlug)
+      ?? allLessons.find((lesson) => !initialCompletedSlugs.includes(lesson.slug))
+      ?? allLessons[0]
+      ?? null;
+  });
+  const [openingCourses, setOpeningCourses] = useState(false);
   const [busy, setBusy] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [checkoutOrder, setCheckoutOrder] = useState<{
@@ -75,10 +81,21 @@ export function CoursePlayerClient({
   } | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<"UPI" | "Card" | "NetBanking">("UPI");
 
-  const progressPercent =
-    allLessons.length > 0
-      ? Math.round((completedSlugs.length / allLessons.length) * 100)
-      : 0;
+  const completed = new Set(completedSlugs);
+  const completedCount = allLessons.filter((lesson) => completed.has(lesson.slug)).length;
+  const nextLesson = allLessons.find((lesson) => !completed.has(lesson.slug));
+  const progressPercent = allLessons.length ? Math.round(completedCount / allLessons.length * 100) : 0;
+
+  function openMyCourses() {
+    setOpeningCourses(true);
+    setCheckoutOrder(null);
+    router.replace(`/dashboard/courses?enrolled=${encodeURIComponent(course.slug)}`);
+  }
+
+  function selectLesson(lesson: ILessonItem) {
+    setActiveLesson(lesson);
+    playerPane.current?.scrollIntoView?.({ block: "start" });
+  }
 
   async function verifyCompletedPayment(payload: {
     orderId: string;
@@ -86,22 +103,21 @@ export function CoursePlayerClient({
     signature?: string;
     paymentMethod?: string;
   }) {
-    const verifyRes = await fetch("/api/payments/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const verifyData = await verifyRes.json();
-    if (!verifyRes.ok) {
-      setStatusMessage(verifyData.error || "Payment verification failed.");
-      return;
+    try {
+      const verifyRes = await fetch("/api/payments/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const verifyData = await verifyRes.json();
+      if (!verifyRes.ok) {
+        setStatusMessage(verifyData.error || "Payment verification failed.");
+        return;
+      }
+      openMyCourses();
+    } catch {
+      setStatusMessage("Could not verify payment. Please try again.");
     }
-    setCheckoutOrder(null);
-    setEnrolled(true);
-    if (!activeLesson && allLessons[0]) {
-      setActiveLesson(allLessons[0]);
-    }
-    setStatusMessage("Payment successful! All lessons are now unlocked.");
   }
 
   async function openRazorpayCheckout(orderData: {
@@ -198,11 +214,7 @@ export function CoursePlayerClient({
         setStatusMessage(data.error || "Could not enroll right now.");
         return;
       }
-      setEnrolled(true);
-      if (!activeLesson && allLessons[0]) {
-        setActiveLesson(allLessons[0]);
-      }
-      setStatusMessage("Enrolled! All lessons are now unlocked.");
+      openMyCourses();
     } catch {
       setStatusMessage("Network error while enrolling.");
     } finally {
@@ -236,6 +248,7 @@ export function CoursePlayerClient({
       if (data.certificateId) {
         setCertificateId(data.certificateId);
       }
+      router.refresh();
     } catch {
       setStatusMessage("Network error while updating progress.");
     } finally {
@@ -244,11 +257,79 @@ export function CoursePlayerClient({
   }
 
   const parsedVideo = activeLesson ? parseVideoUrl(activeLesson.videoUrl) : null;
+  const curriculum = (
+    <div className="space-y-4">
+      <h2 className="font-[family-name:var(--font-heading)] text-xl font-bold text-[var(--ink-primary)]">
+        Course curriculum
+      </h2>
+      {course.modules.map((mod) => (
+        <Card key={mod.order}>
+          <CardHeader className="border-b border-[var(--border-subtle)] py-4">
+            <CardTitle className="text-base">{mod.titleEn}</CardTitle>
+          </CardHeader>
+          <CardContent className="divide-y divide-[var(--border-subtle)] p-0">
+            {mod.lessons.map((lesson) => {
+              const Icon = lessonIcon(lesson.type);
+              const unlocked = enrolled || lesson.isFreePreview;
+              const isActive = activeLesson?.slug === lesson.slug;
+              const isDone = completed.has(lesson.slug);
+
+              return (
+                <button
+                  key={lesson.slug}
+                  type="button"
+                  disabled={!unlocked}
+                  aria-current={isActive ? "step" : undefined}
+                  onClick={() => selectLesson(lesson)}
+                  className={`flex w-full items-start justify-between gap-3 px-4 py-3 text-left transition-colors ${
+                    unlocked
+                      ? "cursor-pointer hover:bg-[var(--bg-surface-muted)]/60"
+                      : "cursor-not-allowed opacity-75"
+                  } ${isActive ? "bg-[var(--accent-surface)]/50" : ""}`}
+                >
+                  <div className="flex min-w-0 items-start gap-2">
+                    <Icon
+                      className={`mt-0.5 h-4 w-4 shrink-0 ${
+                        isDone
+                          ? "text-[var(--success)]"
+                          : "text-[var(--primary)]"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="break-words text-sm font-medium text-[var(--ink-primary)]">
+                        {lesson.titleEn}
+                      </p>
+                      {!enrolled && (
+                        <p className="mt-0.5 text-xs text-[var(--ink-muted)]">{lesson.summaryEn}</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2 text-xs text-[var(--ink-muted)]">
+                    <span>{lesson.durationMin}m</span>
+                    {isDone ? (
+                      <Badge variant="success">Done</Badge>
+                    ) : !enrolled && lesson.isFreePreview ? (
+                      <Badge variant="success">Preview</Badge>
+                    ) : unlocked ? (
+                      <Badge variant="outline">Play</Badge>
+                    ) : (
+                      <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
 
   return (
-    <div className="mt-6 grid gap-8 lg:grid-cols-12">
+    <div className="mt-6 grid items-start gap-6 xl:grid-cols-12">
       {/* Main Left Column */}
-      <div className="space-y-8 lg:col-span-8">
+      <div ref={playerPane} className="min-w-0 scroll-mt-20 space-y-6 xl:col-span-8">
         {/* Active Lesson Player */}
         {activeLesson && (
           <Card className="overflow-hidden border-[var(--primary)]/30">
@@ -270,27 +351,30 @@ export function CoursePlayerClient({
                 </div>
 
                 {enrolled && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={
-                      completedSlugs.includes(activeLesson.slug)
-                        ? "secondary"
-                        : "default"
-                    }
-                    disabled={busy}
-                    onClick={() => toggleLessonComplete(activeLesson.slug)}
-                  >
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    {completedSlugs.includes(activeLesson.slug)
-                      ? "Completed"
-                      : "Mark Complete"}
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={completed.has(activeLesson.slug) ? "secondary" : "default"}
+                      aria-pressed={completed.has(activeLesson.slug)}
+                      disabled={busy}
+                      onClick={() => toggleLessonComplete(activeLesson.slug)}
+                    >
+                      <CheckCircle2 className="size-4" aria-hidden="true" />
+                      {completed.has(activeLesson.slug) ? "Completed" : "Mark complete"}
+                    </Button>
+                    {completed.has(activeLesson.slug) && nextLesson && (
+                      <Button type="button" size="sm" onClick={() => selectLesson(nextLesson)}>
+                        Next lesson
+                      </Button>
+                    )}
+                  </div>
                 )}
               </div>
             </CardHeader>
 
             <CardContent className="space-y-4 p-5">
+              <p className="text-pretty text-sm leading-relaxed text-ink-secondary">{activeLesson.summaryEn}</p>
               {activeLesson.type === "VIDEO" && parsedVideo ? (
                 parsedVideo.kind === "direct" ? (
                   <video
@@ -337,29 +421,21 @@ export function CoursePlayerClient({
                     </Button>
                   </div>
                 )
-              ) : (
+              ) : activeLesson.articleBody ? (
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 text-sm leading-relaxed text-[var(--ink-secondary)]">
                   <p className="font-semibold text-[var(--ink-primary)]">
                     Lesson Overview
                   </p>
-                  <p className="mt-1">{activeLesson.summaryEn}</p>
-                  {activeLesson.articleBody && (
-                    <p className="mt-3 whitespace-pre-line border-t border-[var(--border-subtle)] pt-3">
-                      {activeLesson.articleBody}
-                    </p>
-                  )}
+                  <p className="mt-3 whitespace-pre-line border-t border-border-subtle pt-3">{activeLesson.articleBody}</p>
                 </div>
-              )}
-
-              <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
-                {activeLesson.summaryEn}
-              </p>
+              ) : null}
+              {enrolled && statusMessage && <p role="alert" className="text-sm font-medium text-error">{statusMessage}</p>}
             </CardContent>
           </Card>
         )}
 
         {/* Outcomes */}
-        {course.outcomes.length > 0 && (
+        {!enrolled && course.outcomes.length > 0 && (
           <Card>
             <CardHeader>
               <CardTitle>What you will learn</CardTitle>
@@ -383,78 +459,13 @@ export function CoursePlayerClient({
           </Card>
         )}
 
-        {/* Interactive Curriculum */}
-        <div className="space-y-4">
-          <h2 className="font-[family-name:var(--font-heading)] text-xl font-bold text-[var(--ink-primary)]">
-            Course curriculum
-          </h2>
-          {course.modules.map((mod) => (
-            <Card key={mod.order}>
-              <CardHeader className="border-b border-[var(--border-subtle)] py-4">
-                <CardTitle className="text-base">{mod.titleEn}</CardTitle>
-              </CardHeader>
-              <CardContent className="divide-y divide-[var(--border-subtle)] p-0">
-                {mod.lessons.map((lesson) => {
-                  const Icon = lessonIcon(lesson.type);
-                  const unlocked = enrolled || lesson.isFreePreview;
-                  const isActive = activeLesson?.slug === lesson.slug;
-                  const isDone = completedSlugs.includes(lesson.slug);
-
-                  return (
-                    <button
-                      key={lesson.slug}
-                      type="button"
-                      disabled={!unlocked}
-                      onClick={() => unlocked && setActiveLesson(lesson)}
-                      className={`flex w-full items-start justify-between gap-4 px-6 py-4 text-left transition-colors ${
-                        unlocked
-                          ? "cursor-pointer hover:bg-[var(--bg-surface-muted)]/60"
-                          : "cursor-not-allowed opacity-75"
-                      } ${isActive ? "bg-[var(--accent-surface)]/50" : ""}`}
-                    >
-                      <div className="flex items-start gap-3">
-                        <Icon
-                          className={`mt-0.5 h-4 w-4 shrink-0 ${
-                            isDone
-                              ? "text-[var(--success)]"
-                              : "text-[var(--primary)]"
-                          }`}
-                          aria-hidden="true"
-                        />
-                        <div>
-                          <p className="text-sm font-medium text-[var(--ink-primary)]">
-                            {lesson.titleEn}
-                          </p>
-                          <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                            {lesson.summaryEn}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2 text-xs text-[var(--ink-muted)]">
-                        <span>{lesson.durationMin}m</span>
-                        {isDone ? (
-                          <Badge variant="success">Done</Badge>
-                        ) : lesson.isFreePreview ? (
-                          <Badge variant="success">Preview</Badge>
-                        ) : unlocked ? (
-                          <Badge variant="outline">Play</Badge>
-                        ) : (
-                          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        {!enrolled && curriculum}
+        {enrolled && <p className="text-xs leading-relaxed text-ink-muted">{BRAND.disclaimer}</p>}
       </div>
 
-      {/* Right Sticky Sidebar */}
-      <aside className="space-y-6 lg:col-span-4">
-        <Card className="sticky top-24">
-          <CardHeader className="space-y-2">
+      <aside className={enrolled ? "min-w-0 space-y-6 xl:col-span-4" : "order-first min-w-0 xl:sticky xl:top-24 xl:order-none xl:col-span-4"}>
+        <Card>
+          {!enrolled && <CardHeader className="space-y-2">
             <div className="flex items-baseline justify-between">
               <span className="font-[family-name:var(--font-heading)] text-3xl font-bold text-[var(--ink-primary)]">
                 {formatRupeesFromPaise(course.pricePaise)}
@@ -468,10 +479,10 @@ export function CoursePlayerClient({
             <p className="text-xs text-[var(--ink-muted)]">
               Self-paced lessons, video walkthroughs, and completion certificate.
             </p>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {statusMessage && (
-              <p className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5 text-xs font-medium text-[var(--ink-primary)]">
+          </CardHeader>}
+          <CardContent className={enrolled ? "space-y-4 p-4" : "space-y-4"}>
+            {!enrolled && statusMessage && (
+              <p role="alert" className="text-sm font-medium text-error">
                 {statusMessage}
               </p>
             )}
@@ -489,29 +500,31 @@ export function CoursePlayerClient({
                 type="button"
                 size="lg"
                 className="w-full"
-                disabled={busy}
+                disabled={busy || openingCourses}
                 onClick={handleEnroll}
               >
-                {busy
+                {openingCourses
+                  ? "Opening My Courses…"
+                  : busy
                   ? "Processing..."
                   : course.isFree
                     ? "Enroll Free Now"
                     : `Pay ${formatRupeesFromPaise(course.pricePaise)} & Enroll`}
               </Button>
             ) : (
-              <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
+              <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs font-semibold">
                   <span className="text-[var(--ink-primary)]">Course Progress</span>
                   <span className="text-[var(--primary)]">{progressPercent}%</span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-surface-muted)]">
+                <div role="progressbar" aria-label="Course progress" aria-valuenow={progressPercent} className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-surface-muted)]">
                   <div
                     className="h-full rounded-full bg-[var(--primary)] transition-all"
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
                 <p className="text-[11px] text-[var(--ink-muted)]">
-                  {completedSlugs.length} of {allLessons.length} lessons completed
+                  {completedCount} of {allLessons.length} lessons completed
                 </p>
 
                 {certificateId && (
@@ -525,7 +538,7 @@ export function CoursePlayerClient({
               </div>
             )}
 
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 text-xs">
+            {!enrolled && <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 text-xs">
               <p className="font-semibold text-[var(--ink-primary)]">
                 Instructor: {course.instructorName}
               </p>
@@ -533,14 +546,15 @@ export function CoursePlayerClient({
               <p className="mt-2 leading-relaxed text-[var(--ink-secondary)]">
                 {course.instructorBio}
               </p>
-            </div>
+            </div>}
 
-            <div className="flex items-start gap-2 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-bg)] p-3 text-xs text-[var(--warning)]">
+            {!enrolled && <div className="flex items-start gap-2 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-bg)] p-3 text-xs text-[var(--warning)]">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{BRAND.disclaimer}</span>
-            </div>
+            </div>}
           </CardContent>
         </Card>
+        {enrolled && curriculum}
       </aside>
 
       {/* Interactive Checkout Modal (when Razorpay keys are in test/local mode) */}
@@ -611,6 +625,7 @@ export function CoursePlayerClient({
               Test Checkout Mode active (add <code>RAZORPAY_KEY_ID</code> &amp;{" "}
               <code>RAZORPAY_KEY_SECRET</code> in <code>.env</code> for live Razorpay gateway).
             </p>
+              {statusMessage && <p role="alert" className="mt-2 text-sm text-error">{statusMessage}</p>}
 
             <Button
               type="button"
@@ -618,6 +633,7 @@ export function CoursePlayerClient({
               className="mt-4 w-full"
               disabled={busy}
               onClick={async () => {
+                setStatusMessage(null);
                 setBusy(true);
                 try {
                   await verifyCompletedPayment({

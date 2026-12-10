@@ -9,10 +9,9 @@ import {
   ExternalLink,
   Layers,
   LayoutDashboard,
-  Plus,
+  LifeBuoy,
   RefreshCw,
   ShieldCheck,
-  Trash2,
   Users,
   Video,
   XCircle,
@@ -20,12 +19,15 @@ import {
 import {
   formatRupeesFromPaise,
   type CatalogCategory,
-  type CatalogLiveClass,
 } from "@/lib/catalog/courses";
 import type { AdminCourseRecord } from "@/lib/catalog/repository";
 import type { UserRole } from "@/lib/db/models/user";
+import type { AdminSupportPage } from "@/lib/support/repository";
 import { CategoriesManager } from "@/components/admin/categories-manager";
 import { CourseVideoBuilder } from "@/components/admin/course-video-builder";
+import { LiveClassesPanel } from "@/components/admin/live-classes-panel";
+import { EditorialMotif } from "@/components/layout/editorial-motif";
+import type { ManagedLiveClass } from "@/lib/live-classes/repository";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -74,7 +76,9 @@ export interface AdminInstructorAppSummary {
   reviewNotes: string;
 }
 
-type AdminTab = "overview" | "approvals" | "categories" | "courses" | "live" | "users";
+type AdminTab = "overview" | "approvals" | "categories" | "courses" | "live" | "users" | "support";
+
+const supportDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
 
 export function AdminConsoleClient({
   userRole,
@@ -87,6 +91,7 @@ export function AdminConsoleClient({
   initialUsers,
   initialInquiries,
   initialInstructorApps = [],
+  canScheduleLiveClasses = userRole === "INSTRUCTOR",
 }: {
   userRole: UserRole;
   userEmail: string;
@@ -94,10 +99,11 @@ export function AdminConsoleClient({
   initialStats: AdminOverviewStats;
   initialCategories: CatalogCategory[];
   initialCourses: AdminCourseRecord[];
-  initialLiveClasses: CatalogLiveClass[];
+  initialLiveClasses: ManagedLiveClass[];
   initialUsers: AdminUserSummary[];
   initialInquiries: AdminInquirySummary[];
   initialInstructorApps?: AdminInstructorAppSummary[];
+  canScheduleLiveClasses?: boolean;
 }) {
   const isAdmin = userRole === "ADMIN";
   const [activeTab, setActiveTab] = useState<AdminTab>(
@@ -110,24 +116,40 @@ export function AdminConsoleClient({
   const [liveClasses, setLiveClasses] = useState(initialLiveClasses);
   const [users, setUsers] = useState(initialUsers);
   const [inquiries, setInquiries] = useState(initialInquiries);
+  const [supportPage, setSupportPage] = useState<AdminSupportPage | null>(null);
+  const [supportLoading, setSupportLoading] = useState(false);
+  const [supportError, setSupportError] = useState<string | null>(null);
   const [instructorApps, setInstructorApps] = useState(initialInstructorApps);
   const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(
     null
   );
   const [seeding, setSeeding] = useState(false);
 
-  // Live class creation form state
-  const [liveTitle, setLiveTitle] = useState("");
-  const [liveTopic, setLiveTopic] = useState("");
-  const [liveHost, setLiveHost] = useState("Usool Faculty");
-  const [liveHostRole, setLiveHostRole] = useState("Guest Educator");
-  const [liveDate, setLiveDate] = useState("");
-  const [liveDuration, setLiveDuration] = useState("60");
-  const [livePrice, setLivePrice] = useState("0");
-  const [liveDesc, setLiveDesc] = useState("");
-  const [savingLive, setSavingLive] = useState(false);
+
+  async function loadSupportPage(page: number) {
+    if (supportLoading) return;
+    setSupportLoading(true);
+    setSupportError(null);
+    try {
+      const response = await fetch(`/api/admin/support?page=${page}`, { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) {
+        setSupportError(result.error || "Could not load support requests. Try again.");
+        return;
+      }
+      setSupportPage(result);
+    } catch {
+      setSupportError("Could not load support requests. Try again.");
+    } finally {
+      setSupportLoading(false);
+    }
+  }
 
   async function refreshAll() {
+    if (activeTab === "support") {
+      await loadSupportPage(supportPage?.page ?? 1);
+      return;
+    }
     const requests: Promise<Response>[] = [
       fetch("/api/admin/overview"),
       fetch("/api/admin/categories"),
@@ -184,56 +206,6 @@ export function AdminConsoleClient({
     }
   }
 
-  async function handleCreateLiveClass(e: React.FormEvent) {
-    e.preventDefault();
-    if (!dbConnected) {
-      setNotice({ type: "err", text: "Connect MongoDB (DATABASE_URL) to schedule live classes." });
-      return;
-    }
-    setSavingLive(true);
-    try {
-      const res = await fetch("/api/admin/live-classes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          titleEn: liveTitle,
-          topicTag: liveTopic,
-          hostName: liveHost,
-          hostRole: liveHostRole,
-          startsAtIso: liveDate,
-          durationMin: Number(liveDuration) || 60,
-          priceRupees: Number(livePrice) || 0,
-          description: liveDesc,
-          status: "SCHEDULED",
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setNotice({ type: "err", text: data.error || "Could not schedule session." });
-        return;
-      }
-      setLiveTitle("");
-      setLiveTopic("");
-      setLiveDesc("");
-      setNotice({ type: "ok", text: `Scheduled "${liveTitle}".` });
-      await refreshAll();
-    } catch {
-      setNotice({ type: "err", text: "Network error while scheduling live class." });
-    } finally {
-      setSavingLive(false);
-    }
-  }
-
-  async function handleDeleteLiveClass(slug: string, title: string) {
-    if (!dbConnected) return;
-    const res = await fetch(`/api/admin/live-classes/${encodeURIComponent(slug)}`, {
-      method: "DELETE",
-    });
-    if (res.ok) {
-      setNotice({ type: "ok", text: `Deleted live session "${title}".` });
-      await refreshAll();
-    }
-  }
 
   async function handleUpdateUser(
     userId: string,
@@ -338,19 +310,16 @@ export function AdminConsoleClient({
     { id: "courses", label: "Courses & Videos", icon: Video },
     { id: "live", label: "Live Classes", icon: Calendar },
     { id: "users", label: "Users & Roles", icon: Users, adminOnly: true },
+    { id: "support", label: "Support Requests", icon: LifeBuoy, adminOnly: true },
   ];
 
   const visibleTabs = tabs.filter((t) => !t.adminOnly || isAdmin);
 
   return (
     <div>
-      {/* Sunlit Studio / Console Header */}
-      <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-gradient-to-br from-[#fafcf9] via-white to-[#eef7f1] dark:from-[#071510] dark:via-[#0b1915] dark:to-[#0d1f18]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-20 right-12 h-64 w-64 rounded-full bg-emerald-200/35 blur-3xl dark:bg-emerald-900/25"
-        />
-        <div className="relative mx-auto flex max-w-7xl flex-col justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 sm:py-10 lg:px-8">
+      <section data-tone={isAdmin ? "blue" : "coral"} className="editorial-panel overflow-hidden border-b border-border-subtle">
+        <div className="relative isolate mx-auto flex max-w-7xl flex-col justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 sm:py-10 lg:px-8">
+          <EditorialMotif className="absolute right-0 bottom-0 -z-10 hidden max-w-66 opacity-30 lg:block" />
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <Badge>{userRole} Workspace</Badge>
@@ -358,18 +327,18 @@ export function AdminConsoleClient({
                 {dbConnected ? "MongoDB Connected" : "Preview Mode (No DB)"}
               </Badge>
             </div>
-            <h1 className="font-[family-name:var(--font-heading)] text-2xl font-extrabold tracking-tight text-emerald-950 sm:text-3xl dark:text-white">
+            <h1 className="font-heading text-2xl font-extrabold text-ink sm:text-4xl">
               {isAdmin ? (
                 <>
                   Admin{" "}
-                  <span className="text-orange-600 dark:text-amber-400">
+                  <span className="editorial-emphasis">
                     Console
                   </span>
                 </>
               ) : (
                 <>
                   Instructor{" "}
-                  <span className="text-orange-600 dark:text-amber-400">
+                  <span className="editorial-emphasis">
                     Studio
                   </span>
                 </>
@@ -443,7 +412,10 @@ export function AdminConsoleClient({
                 type="button"
                 role="tab"
                 aria-selected={selected}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  if (tab.id === "support" && activeTab !== "support") void loadSupportPage(1);
+                }}
                 className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
                   selected
                     ? "bg-emerald-800 text-white shadow-xs"
@@ -555,6 +527,52 @@ export function AdminConsoleClient({
         </div>
       )}
 
+      {activeTab === "support" && isAdmin && (
+        <div role="tabpanel" aria-label="Support Requests">
+          <Card>
+            <CardHeader>
+              <CardTitle>Support Requests</CardTitle>
+              <CardDescription>Requests from the learner dashboard, newest first.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4" aria-busy={supportLoading}>
+              {supportLoading && !supportPage && <p role="status" className="text-sm text-ink-muted">Loading support requests…</p>}
+              {supportError && <p role="alert" className="text-sm text-error">{supportError}</p>}
+              {supportPage && (
+                <>
+                  {supportPage.requests.length === 0 ? (
+                    <p className="text-sm text-ink-muted">No learner support requests on this page.</p>
+                  ) : (
+                    <ul className="space-y-3">
+                      {supportPage.requests.map((request) => (
+                        <li key={request.id} className="space-y-2 rounded-xl border border-border-subtle bg-canvas p-4">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 className="text-sm font-semibold">{request.topic}</h3>
+                            <time dateTime={request.createdAt} className="text-xs text-ink-muted">
+                              {supportDate.format(new Date(request.createdAt))}
+                            </time>
+                          </div>
+                          <p className="text-sm font-medium">
+                            {request.name} · <a href={`mailto:${request.email}`} className="break-words text-accent-ink underline">{request.email}</a>
+                          </p>
+                          <p className="whitespace-pre-wrap break-words text-sm text-ink-secondary">{request.message}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {(supportPage.page > 1 || supportPage.hasNext) && (
+                    <nav aria-label="Support request pages" className="flex flex-wrap items-center gap-3">
+                      <Button size="sm" variant="outline" disabled={supportLoading || supportPage.page === 1} onClick={() => loadSupportPage(supportPage.page - 1)}>Previous</Button>
+                      <span className="text-sm tabular-nums text-ink-muted">Page {supportPage.page}</span>
+                      <Button size="sm" variant="outline" disabled={supportLoading || !supportPage.hasNext} onClick={() => loadSupportPage(supportPage.page + 1)}>Next</Button>
+                    </nav>
+                  )}
+                </>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
       {/* Tab 2: Multi-Type Categories */}
       {activeTab === "categories" && isAdmin && (
         <div role="tabpanel">
@@ -582,133 +600,13 @@ export function AdminConsoleClient({
         </div>
       )}
 
-      {/* Tab 4: Live Classes */}
       {activeTab === "live" && (
-        <div role="tabpanel" className="grid gap-6 lg:grid-cols-12">
-          <Card className="lg:col-span-5">
-            <CardHeader>
-              <CardTitle className="text-lg">Schedule Live Class</CardTitle>
-              <CardDescription>
-                Add upcoming live workshops or Q&amp;A clinics across any subject.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleCreateLiveClass} className="space-y-4">
-                <input
-                  required
-                  placeholder="Session title *"
-                  value={liveTitle}
-                  onChange={(e) => setLiveTitle(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm"
-                />
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <input
-                    required
-                    placeholder="Category / Topic Tag *"
-                    value={liveTopic}
-                    onChange={(e) => setLiveTopic(e.target.value)}
-                    className="h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm"
-                  />
-                  <input
-                    required
-                    type="datetime-local"
-                    value={liveDate}
-                    onChange={(e) => setLiveDate(e.target.value)}
-                    className="h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm"
-                  />
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <input
-                    required
-                    placeholder="Host name"
-                    value={liveHost}
-                    onChange={(e) => setLiveHost(e.target.value)}
-                    className="h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm"
-                  />
-                  <input
-                    required
-                    placeholder="Host role"
-                    value={liveHostRole}
-                    onChange={(e) => setLiveHostRole(e.target.value)}
-                    className="h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm"
-                  />
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <input
-                    type="number"
-                    min={15}
-                    placeholder="Duration (mins)"
-                    value={liveDuration}
-                    onChange={(e) => setLiveDuration(e.target.value)}
-                    className="h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm"
-                  />
-                  <input
-                    type="number"
-                    min={0}
-                    placeholder="Price (₹)"
-                    value={livePrice}
-                    onChange={(e) => setLivePrice(e.target.value)}
-                    className="h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm"
-                  />
-                </div>
-                <textarea
-                  required
-                  rows={2}
-                  placeholder="Session agenda *"
-                  value={liveDesc}
-                  onChange={(e) => setLiveDesc(e.target.value)}
-                  className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3 text-sm"
-                />
-                <Button type="submit" disabled={savingLive} className="w-full">
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  {savingLive ? "Scheduling..." : "Schedule Live Class"}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-
-          <Card className="lg:col-span-7">
-            <CardHeader>
-              <CardTitle className="text-lg">
-                Upcoming Live Sessions ({liveClasses.length})
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {liveClasses.map((session) => (
-                <div
-                  key={session.slug}
-                  className="flex flex-col justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:flex-row sm:items-center"
-                >
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-[var(--ink-primary)]">
-                        {session.titleEn}
-                      </span>
-                      <Badge>{session.topicTag}</Badge>
-                      <Badge variant={session.isFree ? "success" : "outline"}>
-                        {formatRupeesFromPaise(session.pricePaise)}
-                      </Badge>
-                    </div>
-                    <p className="text-xs text-[var(--ink-muted)]">
-                      {new Date(session.startsAtIso).toLocaleString("en-IN")} ·{" "}
-                      {session.durationMin} mins · Host: {session.hostName}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    disabled={!dbConnected}
-                    onClick={() => handleDeleteLiveClass(session.slug, session.titleEn)}
-                    className="text-[var(--error)] hover:text-[var(--error)]"
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </Button>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        </div>
+        <LiveClassesPanel
+          classes={liveClasses}
+          canSchedule={canScheduleLiveClasses}
+          dbConnected={dbConnected}
+          onRefresh={refreshAll}
+        />
       )}
 
       {/* Tab: Approvals (Instructor Onboarding & Video Verification) */}

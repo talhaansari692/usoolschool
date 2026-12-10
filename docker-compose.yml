@@ -43,6 +43,8 @@ services:
       - "3000:3000"
     env_file:
       - .env
+    environment:
+      LIVE_CLASS_EMAIL_POLLING: "true"
 
 volumes:
   mongo_data:

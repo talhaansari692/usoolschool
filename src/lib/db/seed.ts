@@ -2,7 +2,6 @@ import { connectToDatabase } from "./mongoose";
 import { CategoryModel } from "./models/category";
 import { CourseModel } from "./models/course";
 import { InstructorModel } from "./models/instructor";
-import { LiveClassModel } from "./models/engagement";
 import { CommunityPostModel } from "./models/community";
 import { UserModel } from "./models/user";
 import { SEED_COMMUNITY_POSTS } from "@/lib/community/posts";
@@ -10,7 +9,6 @@ import {
   SEED_CATEGORIES,
   SEED_COURSES,
   SEED_INSTRUCTORS,
-  SEED_LIVE_CLASSES,
 } from "@/lib/catalog/courses";
 
 export async function seedDatabase() {
@@ -42,29 +40,6 @@ export async function seedDatabase() {
     await InstructorModel.findOneAndUpdate(
       { slug: instructor.slug },
       { $set: { ...instructor } },
-      { upsert: true, new: true }
-    );
-  }
-
-  for (const session of SEED_LIVE_CLASSES) {
-    await LiveClassModel.findOneAndUpdate(
-      { slug: session.slug },
-      {
-        $set: {
-          slug: session.slug,
-          titleEn: session.titleEn,
-          description: session.description,
-          hostName: session.hostName,
-          hostRole: session.hostRole,
-          startsAt: new Date(session.startsAtIso),
-          durationMin: session.durationMin,
-          capacity: session.capacity,
-          isFree: session.isFree,
-          pricePaise: session.pricePaise,
-          topicTag: session.topicTag,
-          status: "SCHEDULED",
-        },
-      },
       { upsert: true, new: true }
     );
   }

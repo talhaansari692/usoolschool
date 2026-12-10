@@ -13,6 +13,7 @@ export default function FaqPage() {
   return (
     <div>
       <PageHeroHeader
+        tone="linen"
         badge="Help Centre"
         title="Frequently asked"
         highlight="questions."

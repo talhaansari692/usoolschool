@@ -2,13 +2,9 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { BRAND } from "@/lib/brand";
-import { SiteHeader } from "@/components/layout/site-header";
-import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteChrome } from "@/components/layout/site-chrome";
 import { DpdpConsentBanner } from "@/components/compliance/dpdp-consent-banner";
-import {
-  MotionProvider,
-  ScrollProgressBar,
-} from "@/components/motion/motion-primitives";
+import { MotionProvider } from "@/components/motion/motion-primitives";
 
 const poppins = localFont({
   src: [
@@ -92,18 +88,13 @@ export default function RootLayout({
       <body className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <MotionProvider>
-          <ScrollProgressBar />
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[var(--primary)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
           >
             Skip to main content
           </a>
-          <SiteHeader />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
+          <SiteChrome>{children}</SiteChrome>
           <DpdpConsentBanner />
         </MotionProvider>
       </body>

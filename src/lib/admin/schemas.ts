@@ -107,18 +107,27 @@ export const courseReviewSchema = z.object({
   reviewNotes: z.string().trim().max(500).optional(),
 });
 
+export const liveClassMeetingSchema = z.string().trim().max(1000).refine((value) => {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}, "Enter an HTTPS meeting link.");
+
 export const liveClassInputSchema = z.object({
   slug: z.string().trim().min(2).max(100).optional(),
   titleEn: z.string().trim().min(4, "Session title is required.").max(160),
   description: z.string().trim().min(5, "Description is required.").max(600),
   hostName: z.string().trim().min(2).max(80),
   hostRole: z.string().trim().min(2).max(100),
-  startsAtIso: z.string().min(4),
+  startsAtIso: z.iso.datetime({ offset: true }),
   durationMin: z.coerce.number().int().min(15).max(360).default(60),
   capacity: z.coerce.number().int().min(5).max(5000).default(100),
-  priceRupees: z.coerce.number().min(0).max(100000).default(0),
+  priceRupees: z.coerce.number().min(0).max(100000).refine((value) => value === 0 || value >= 1, "Paid classes must cost at least ₹1.").default(0),
+  meetingUrl: liveClassMeetingSchema,
   topicTag: z.string().trim().min(2).max(60),
-  status: z.enum(["SCHEDULED", "LIVE", "ENDED", "CANCELLED"]).default("SCHEDULED"),
 });
 
 export const userAdminPatchSchema = z.object({

@@ -27,6 +27,8 @@ const serverEnvSchema = z.object({
   SMTP_SECURE: z.enum(["true", "false"]).optional(),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
+  LIVE_CLASS_EMAIL_JOB_SECRET: z.string().optional(),
+  LIVE_CLASS_EMAIL_POLLING: z.enum(["true", "false", ""]).optional(),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default("Usool School <noreply@usoolschool.in>"),
   RAZORPAY_KEY_ID: z.string().optional(),

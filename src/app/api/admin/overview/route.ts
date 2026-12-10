@@ -11,7 +11,7 @@ import {
 } from "@/lib/db/models/engagement";
 import { UserModel } from "@/lib/db/models/user";
 import { isDatabaseConfigured } from "@/lib/db/mongoose";
-import { SEED_CATEGORIES, SEED_COURSES, SEED_LIVE_CLASSES } from "@/lib/catalog/courses";
+import { SEED_CATEGORIES, SEED_COURSES } from "@/lib/catalog/courses";
 
 export async function GET(req: NextRequest) {
   const guard = await guardProtectedApi(req, ["ADMIN", "INSTRUCTOR"], {
@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
         users: 0,
         enrollments: 0,
         certificates: 0,
-        liveClasses: SEED_LIVE_CLASSES.length,
+        liveClasses: 0,
       },
       inquiries: [],
       subscribers: [],
@@ -70,7 +70,7 @@ export async function GET(req: NextRequest) {
       EnrollmentModel.countDocuments(),
       CertificateModel.countDocuments(),
       LiveClassModel.countDocuments(),
-      ContactMessageModel.find().sort({ createdAt: -1 }).limit(20).lean(),
+      ContactMessageModel.find({ userId: { $exists: false } }).sort({ createdAt: -1 }).limit(20).lean(),
       NewsletterModel.find().sort({ createdAt: -1 }).limit(20).lean(),
     ]);
 

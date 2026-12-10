@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Calendar, Clock, MapPin, MessageCircle, Star } from "lucide-react";
-import { SEED_FAQS, formatRupeesFromPaise } from "@/lib/catalog/courses";
+import { SEED_FAQS, formatRupeesFromPaise, toPublicCourse } from "@/lib/catalog/courses";
 import {
   getActiveCategories,
   getActiveInstructors,
@@ -31,6 +31,7 @@ export default async function HomePage() {
       getCommunityPosts(),
     ]);
 
+  const publicCourses = courses.map(toPublicCourse);
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -49,10 +50,10 @@ export default async function HomePage() {
       />
 
       {/* 1. Split Photographic Hero */}
-      <HeroBannerCarousel courses={courses} categories={categories} />
+      <HeroBannerCarousel courses={publicCourses} categories={categories} />
 
       {/* 2. CEO Mockup Sections with Glassmorphism Bento & GSAP ScrollTrigger */}
-      <LandingScrollShowcase categories={categories} courses={courses} />
+      <LandingScrollShowcase categories={categories} courses={publicCourses} />
 
       {/* 3. Meet Our Real-World Practitioners (Database-backed) */}
       {instructors.length > 0 && (

@@ -4,10 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center justify-center px-4 py-24 text-center">
-      <p className="text-sm font-semibold uppercase tracking-wider text-[var(--primary)]">
-        404
-      </p>
+    <div data-tone="blue" className="editorial-panel mx-4 my-10 flex max-w-xl flex-col items-center justify-center rounded-2xl px-5 py-16 text-center sm:mx-auto">
       <h1 className="mt-2 font-[family-name:var(--font-heading)] text-3xl font-bold text-[var(--ink-primary)]">
         Page not found
       </h1>

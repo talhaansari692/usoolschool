@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { BRAND } from "@/lib/brand";
 import { getServerEnv, resetServerEnvCache } from "@/lib/env";
+import { normalizeDatabaseUrl } from "@/lib/db/mongoose";
 import { cn } from "@/lib/utils";
 
 describe("Brand & Env configuration", () => {
@@ -30,5 +31,15 @@ describe("Brand & Env configuration", () => {
 
   it("merges Tailwind classes cleanly with cn()", () => {
     expect(cn("px-2 py-1", "px-4")).toBe("py-1 px-4");
+  });
+
+  it("uses Atlas DNS when the connection URL carries the local replica set name", () => {
+    const atlas = "mongodb+srv://user:p%40ss@school.example.mongodb.net/usoolschool";
+    expect(normalizeDatabaseUrl(atlas + "?replicaSet=rs0&retryWrites=true"))
+      .toBe(atlas + "?retryWrites=true");
+    expect(normalizeDatabaseUrl(atlas + "?replicaSet=atlas-shard-0"))
+      .toBe(atlas + "?replicaSet=atlas-shard-0");
+    const local = "mongodb://localhost:27017/usoolschool?replicaSet=rs0";
+    expect(normalizeDatabaseUrl(local)).toBe(local);
   });
 });

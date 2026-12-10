@@ -12,6 +12,7 @@ export default function PrivacyPage() {
   return (
     <div>
       <PageHeroHeader
+        tone="linen"
         badge="DPDP Act Compliance"
         title="Privacy"
         highlight="Policy."

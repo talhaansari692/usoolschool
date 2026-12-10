@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { ShieldCheck } from "lucide-react";
+import { PageHeroHeader } from "@/components/layout/page-hero-header";
 import { PoweredByF2 } from "@/components/brand/powered-by-f2";
 import { VerifyCertificateLookup } from "@/components/public/verify-certificate-client";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 
 export const metadata: Metadata = {
   title: "Verify Certificate",
@@ -13,21 +12,16 @@ export const metadata: Metadata = {
 
 export default function VerifyIndexPage() {
   return (
-    <div className="bg-gradient-to-br from-[#fafcf9] via-white to-[#eef7f1] dark:from-[#071510] dark:via-[#0b1915] dark:to-[#0d1f18]">
-      <div className="mx-auto max-w-xl px-4 py-16 sm:px-6 lg:px-8">
-        <Card className="glass-bento">
-          <CardHeader className="space-y-2">
-            <Badge className="w-fit">Certificate Verification</Badge>
-            <CardTitle className="flex items-center gap-2 text-2xl">
-              <ShieldCheck className="h-6 w-6 text-[var(--primary)]" aria-hidden="true" />
-              Verify an Usool School certificate
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-5 text-sm text-[var(--ink-secondary)]">
-            <p>
-              Enter a certificate ID below or scan the QR code printed on the
-              learner&apos;s completion certificate.
-            </p>
+    <div>
+      <PageHeroHeader
+        tone="gold"
+        title="Verify a certificate"
+        description="Enter the certificate ID or scan the QR code on the learner’s completion certificate."
+        maxWidthClass="max-w-5xl"
+      />
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+        <Card className="certificate-card max-w-xl">
+          <CardContent className="space-y-5 p-5 sm:p-6">
             <VerifyCertificateLookup />
             <PoweredByF2 size="sm" />
           </CardContent>

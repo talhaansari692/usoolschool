@@ -26,6 +26,7 @@ export default async function CommunityPage() {
   return (
     <div>
       <PageHeroHeader
+        tone="coral"
         badge="Usool Community"
         title="Knowledge belongs to"
         highlight="everyone."

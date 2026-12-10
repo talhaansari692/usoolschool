@@ -1,7 +1,9 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, BookOpen, Clock } from "lucide-react";
 import {
   formatRupeesFromPaise,
+  getCourseThumbnailSrc,
   type CatalogCourse,
 } from "@/lib/catalog/courses";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +16,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export function CourseCard({ course }: { course: CatalogCourse }) {
+export interface EnrolledCourseLink {
+  href: string;
+  completed: boolean;
+}
+
+export function CourseCard({ course, enrollment }: { course: CatalogCourse; enrollment?: EnrolledCourseLink }) {
   const lessonCount = course.modules.reduce(
     (sum, mod) => sum + mod.lessons.length,
     0
@@ -23,15 +30,20 @@ export function CourseCard({ course }: { course: CatalogCourse }) {
   return (
     <div className="h-full min-w-0 w-full transition-transform duration-200 hover:-translate-y-1">
       <Card className="glass-bento group flex h-full min-w-0 w-full flex-col justify-between overflow-hidden transition-all hover:border-emerald-700/40">
-        <div
-          aria-hidden="true"
-          className="h-1.5 w-full bg-gradient-to-r from-emerald-700 via-emerald-500 to-orange-500 opacity-90 transition-opacity group-hover:opacity-100"
-        />
+        <div className="relative aspect-[16/7] overflow-hidden border-b border-border-subtle bg-surface-muted">
+          <Image
+            src={getCourseThumbnailSrc(course.slug, course.categorySlug)}
+            alt=""
+            sizes="(min-width: 1280px) 385px, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw"
+            fill
+            className="object-cover transition-transform duration-200 motion-safe:group-hover:scale-105"
+          />
+        </div>
         <CardHeader className="min-w-0 space-y-2.5 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Badge className="max-w-full truncate">{course.categoryNameEn}</Badge>
-            <Badge variant={course.isFree ? "success" : "outline"}>
-              {formatRupeesFromPaise(course.pricePaise)}
+            <Badge variant={enrollment || course.isFree ? "success" : "outline"}>
+              {enrollment ? (enrollment.completed ? "Completed" : "Already enrolled") : formatRupeesFromPaise(course.pricePaise)}
             </Badge>
           </div>
 
@@ -62,10 +74,10 @@ export function CourseCard({ course }: { course: CatalogCourse }) {
 
         <CardFooter className="border-t border-[var(--border-subtle)] px-5 py-3.5 sm:px-6">
           <Link
-            href={`/courses/${course.slug}`}
+            href={enrollment?.href ?? `/courses/${course.slug}`}
             className="inline-flex w-full items-center justify-between text-sm font-semibold text-[var(--primary)] hover:underline"
           >
-            <span>View curriculum</span>
+            <span>{enrollment ? (enrollment.completed ? "Review your course" : "Complete your course") : "View curriculum"}</span>
             <ArrowRight
               className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1"
               aria-hidden="true"

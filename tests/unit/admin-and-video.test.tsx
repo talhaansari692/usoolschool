@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { parseVideoUrl } from "@/lib/media/video";
 import {
   categoryInputSchema,
@@ -9,6 +9,14 @@ import {
 } from "@/lib/admin/schemas";
 import { SEED_COURSES } from "@/lib/catalog/courses";
 import { CoursePlayerClient } from "@/components/public/course-player-client";
+
+const router = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
 
 describe("Multi-Category Admin Schemas & Video Player", () => {
   it("safely parses YouTube, Vimeo, direct MP4, and rejects non-HTTP URLs", () => {
@@ -117,6 +125,8 @@ describe("Multi-Category Admin Schemas & Video Player", () => {
     const sampleCourse = SEED_COURSES.find(
       (c) => c.slug === "workplace-communication-and-excel"
     )!;
+    const lockedLesson = sampleCourse.modules.flatMap((module) => module.lessons)
+      .find((lesson) => !lesson.isFreePreview)!;
     render(
       <CoursePlayerClient
         course={sampleCourse}
@@ -124,14 +134,11 @@ describe("Multi-Category Admin Schemas & Video Player", () => {
         initialEnrolled={false}
         initialCompletedSlugs={[]}
         initialCertificateId={null}
+        initialLessonSlug={lockedLesson.slug}
       />
     );
 
-    expect(
-      screen.getByRole("heading", {
-        name: "Writing Emails People Read in 30 Seconds",
-      })
-    ).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Writing Emails People Read in 30 Seconds" })).not.toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole("button", {
@@ -148,6 +155,42 @@ describe("Multi-Category Admin Schemas & Video Player", () => {
       name: /Pivot Summaries & Weekly Trackers/i,
     });
     expect(lockedLessonBtn).toBeDisabled();
+  });
+
+  it("opens an enrolled learner's selected lesson from the dashboard link", () => {
+    const course = SEED_COURSES.find((item) => item.slug === "workplace-communication-and-excel")!;
+    const [first, second, third] = course.modules.flatMap((module) => module.lessons);
+    if (!first || !second || !third) throw new Error("Expected three lessons in the course fixture.");
+    const playerProps = {
+      course,
+      isLoggedIn: true,
+      initialEnrolled: true,
+      initialCompletedSlugs: [first.slug],
+      initialCertificateId: null,
+    };
+
+    const { unmount } = render(<CoursePlayerClient {...playerProps} initialLessonSlug={third.slug} />);
+    expect(screen.getByRole("heading", { name: third.titleEn })).toBeInTheDocument();
+    unmount();
+
+    render(<CoursePlayerClient {...playerProps} initialLessonSlug="removed-lesson" />);
+    expect(screen.getByRole("heading", { name: second.titleEn })).toBeInTheDocument();
+  });
+
+  it("updates dashboard lesson progress and offers the next unfinished lesson", async () => {
+    const course = SEED_COURSES.find((item) => item.slug === "workplace-communication-and-excel")!;
+    const [first, second] = course.modules.flatMap((module) => module.lessons);
+    if (!first || !second) throw new Error("Expected two lessons in the course fixture.");
+    const fetch = vi.fn().mockResolvedValue(Response.json({ completedLessonSlugs: [first.slug] }));
+    vi.stubGlobal("fetch", fetch);
+
+    render(<CoursePlayerClient course={course} isLoggedIn initialEnrolled initialCompletedSlugs={[]} initialCertificateId={null} />);
+    fireEvent.click(screen.getByRole("button", { name: "Mark complete" }));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Next lesson" }));
+    expect(screen.getByRole("heading", { name: second.titleEn })).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith(`/api/enrollments/${course.slug}/progress`, expect.objectContaining({ method: "PATCH" }));
+    expect(router.refresh).toHaveBeenCalled();
   });
 
   it("shows free enroll CTA for free courses and Pay button for paid courses", () => {
@@ -180,5 +223,39 @@ describe("Multi-Category Admin Schemas & Video Player", () => {
     expect(
       screen.getByRole("button", { name: /Pay .* & Enroll/i })
     ).toBeInTheDocument();
+  });
+
+  it("opens My Courses after a free enrollment succeeds", async () => {
+    const course = SEED_COURSES.find((item) => item.isFree)!;
+    const fetch = vi.fn().mockResolvedValue(Response.json({ ok: true }));
+    vi.stubGlobal("fetch", fetch);
+
+    render(
+      <CoursePlayerClient course={course} isLoggedIn initialEnrolled={false} initialCompletedSlugs={[]} initialCertificateId={null} />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /enroll free now/i }));
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith(`/dashboard/courses?enrolled=${course.slug}`));
+    expect(fetch).toHaveBeenCalledWith("/api/enrollments", expect.objectContaining({ method: "POST" }));
+    expect(screen.queryByRole("button", { name: /mark complete/i })).not.toBeInTheDocument();
+  });
+
+  it("opens My Courses after a paid enrollment is confirmed", async () => {
+    const course = SEED_COURSES.find((item) => !item.isFree && item.pricePaise > 0)!;
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ mode: "test", orderId: "order-test", amountPaise: course.pricePaise, courseTitle: course.titleEn }))
+      .mockResolvedValueOnce(Response.json({ ok: true }));
+    vi.stubGlobal("fetch", fetch);
+
+    render(
+      <CoursePlayerClient course={course} isLoggedIn initialEnrolled={false} initialCompletedSlugs={[]} initialCertificateId={null} />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /pay .* & enroll/i }));
+    const pay = await screen.findByRole("button", { name: /pay .*\(upi\)/i });
+    expect(router.replace).not.toHaveBeenCalled();
+
+    fireEvent.click(pay);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith(`/dashboard/courses?enrolled=${course.slug}`));
+    expect(fetch).toHaveBeenCalledWith("/api/payments/verify", expect.objectContaining({ method: "POST" }));
   });
 });

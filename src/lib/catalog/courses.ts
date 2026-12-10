@@ -35,6 +35,20 @@ export interface CatalogCourse {
   modules: IModuleItem[];
 }
 
+export function toPublicCourse(course: CatalogCourse): CatalogCourse {
+  return {
+    ...course,
+    modules: course.modules.map((module) => ({
+      ...module,
+      lessons: module.lessons.map((lesson) => lesson.isFreePreview ? lesson : {
+        ...lesson,
+        videoUrl: undefined,
+        articleBody: undefined,
+      }),
+    })),
+  };
+}
+
 export const SEED_CATEGORIES: CatalogCategory[] = [
   {
     slug: "home-repairs-maintenance",

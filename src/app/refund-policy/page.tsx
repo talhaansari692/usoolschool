@@ -11,6 +11,7 @@ export default function RefundPolicyPage() {
   return (
     <div>
       <PageHeroHeader
+        tone="linen"
         badge="Refunds"
         title="Refund"
         highlight="Policy."

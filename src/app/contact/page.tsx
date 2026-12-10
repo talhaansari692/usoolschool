@@ -15,6 +15,7 @@ export default function ContactPage() {
   return (
     <div>
       <PageHeroHeader
+        tone="coral"
         badge="Contact"
         title="Get in touch with"
         highlight="Usool School."

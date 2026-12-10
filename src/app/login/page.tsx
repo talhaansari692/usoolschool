@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { EmailOtpAuth } from "@/components/auth/email-otp-auth";
+import { getLiveClassReturn, liveClassOnboardingHref } from "@/lib/live-classes/schedule";
 
 export const metadata: Metadata = {
   title: "Sign In",
@@ -12,34 +14,32 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ intent?: string }>;
+  searchParams: Promise<{ intent?: string; next?: string; session?: string }>;
 }) {
   const [user, params] = await Promise.all([getCurrentUser(), searchParams]);
+  const liveClass = getLiveClassReturn(params);
+  const onboardingHref = liveClassOnboardingHref(params);
   if (user) {
+    if (liveClass) redirect(liveClass);
     if (user.role === "INSTRUCTOR") {
       redirect("/instructor");
     }
     if (user.accountIntent === "INSTRUCTOR") {
       redirect("/become-instructor");
     }
-    redirect(user.onboardingCompleted ? "/dashboard" : "/onboarding");
+    redirect(user.onboardingCompleted ? "/dashboard" : onboardingHref);
   }
 
   const initialIntent =
     params.intent?.toLowerCase() === "instructor" ? "INSTRUCTOR" : "LEARNER";
 
   return (
-    <div className="relative overflow-hidden bg-gradient-to-br from-[#fafcf9] via-white to-[#eef7f1] dark:from-[#071510] dark:via-[#0b1915] dark:to-[#0d1f18]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-1/4 h-72 w-72 rounded-full bg-emerald-200/35 blur-3xl dark:bg-emerald-900/25"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-orange-200/25 blur-3xl dark:bg-amber-900/15"
-      />
-      <div className="relative mx-auto flex min-h-[78dvh] max-w-7xl items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-        <EmailOtpAuth initialIntent={initialIntent} />
+    <div data-tone="blue" className="editorial-panel">
+      <div className="mx-auto grid min-h-[75dvh] max-w-6xl place-items-center gap-9 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <div aria-hidden="true" className="relative hidden aspect-[3/2] w-full max-w-103 rounded-t-full bg-[#112f27] lg:block">
+          <Image src="/images/editorial-growth-steps.webp" alt="" fill sizes="(min-width: 1024px) 415px, 1px" className="learning-illustration object-contain" />
+        </div>
+        <EmailOtpAuth initialIntent={initialIntent} dashboardHref={liveClass} onboardingHref={onboardingHref} />
       </div>
     </div>
   );

@@ -27,8 +27,12 @@ type Step = "email" | "otp" | "role" | "name";
 
 export function EmailOtpAuth({
   initialIntent = "LEARNER",
+  dashboardHref = "/dashboard",
+  onboardingHref = "/onboarding",
 }: {
   initialIntent?: AccountIntent;
+  dashboardHref?: string;
+  onboardingHref?: string;
 }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("email");
@@ -125,9 +129,9 @@ export function EmailOtpAuth({
       }
 
       if (data.user?.role === "INSTRUCTOR") {
-        router.push("/instructor");
+        router.push(dashboardHref === "/dashboard" ? "/instructor" : dashboardHref);
       } else if (data.user?.role === "ADMIN") {
-        router.push("/dashboard");
+        router.push(dashboardHref);
       } else if (data.hasInstructorApplication) {
         router.push(
           data.instructorApprovalStatus === "APPROVED"
@@ -137,7 +141,7 @@ export function EmailOtpAuth({
       } else if (data.user?.accountIntent === "INSTRUCTOR") {
         router.push("/become-instructor");
       } else {
-        router.push(completed ? "/dashboard" : "/onboarding");
+        router.push(completed ? dashboardHref : onboardingHref);
       }
       router.refresh();
     } catch {
@@ -176,7 +180,7 @@ export function EmailOtpAuth({
       if (selectedIntent === "INSTRUCTOR") {
         router.push("/become-instructor");
       } else {
-        router.push(onboardingDone ? "/dashboard" : "/onboarding");
+        router.push(onboardingDone ? dashboardHref : onboardingHref);
       }
       router.refresh();
     } catch {
@@ -205,7 +209,7 @@ export function EmailOtpAuth({
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("usool-auth-changed"));
       }
-      router.push(onboardingDone ? "/dashboard" : "/onboarding");
+      router.push(onboardingDone ? dashboardHref : onboardingHref);
       router.refresh();
     } catch {
       setError("Network error while saving your profile.");

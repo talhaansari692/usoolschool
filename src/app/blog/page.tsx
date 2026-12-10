@@ -45,6 +45,7 @@ export default function BlogPage() {
   return (
     <div>
       <PageHeroHeader
+        tone="gold"
         badge="Reading Room"
         title="Practical guides &"
         highlight="explainers."

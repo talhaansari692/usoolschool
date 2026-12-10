@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BookOpen, Clock, User } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Clock, User } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { getCurrentUser } from "@/lib/auth/session";
 import {
   getCourseBySlug,
-  getUserCertificates,
   getUserEnrollmentForCourse,
 } from "@/lib/catalog/repository";
 import { CoursePlayerClient } from "@/components/public/course-player-client";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { EditorialMotif } from "@/components/layout/editorial-motif";
+import { coursePlayerHref } from "@/lib/dashboard/learning";
+import { toPublicCourse } from "@/lib/catalog/courses";
 
 export async function generateMetadata({
   params,
@@ -43,14 +46,7 @@ export default async function CourseDetailPage({
     notFound();
   }
 
-  const [enrollment, certs] = user
-    ? await Promise.all([
-      getUserEnrollmentForCourse(user.id, course.slug),
-      getUserCertificates(user.id),
-    ])
-    : [null, []];
-
-  const matchingCert = certs.find((c) => c.courseSlug === course.slug) ?? null;
+  const enrollment = user ? await getUserEnrollmentForCourse(user.id, course.slug) : null;
 
   const lessonCount = course.modules.reduce(
     (sum, mod) => sum + mod.lessons.length,
@@ -75,8 +71,9 @@ export default async function CourseDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd) }}
       />
 
-      <section className="border-b border-[var(--border-subtle)] bg-gradient-to-br from-[#fafcf9] via-white to-[#eef7f1] dark:from-[#071510] dark:via-[#0b1915] dark:to-[#0d1f18]">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <section data-tone="blue" className="editorial-panel overflow-hidden border-b border-border-subtle">
+        <div className="relative isolate mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+          <EditorialMotif className="absolute right-10 bottom-0 -z-10 hidden max-w-65 opacity-70 lg:block xl:max-w-73" />
           <Link
             href="/courses"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--primary)]"
@@ -85,7 +82,7 @@ export default async function CourseDetailPage({
             Back to all courses
           </Link>
 
-          <div className="mt-5 space-y-4">
+          <div className="mt-5 space-y-4 lg:max-w-[70%]">
             <div className="flex flex-wrap items-center gap-2">
               <Badge>{course.categoryNameEn}</Badge>
               <Badge variant="outline" className="capitalize">
@@ -94,7 +91,7 @@ export default async function CourseDetailPage({
               <Badge variant="outline">English · हिन्दी metadata</Badge>
             </div>
 
-            <h1 className="font-[family-name:var(--font-heading)] text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl dark:text-white">
+            <h1 className="font-heading text-3xl font-extrabold leading-tight text-ink sm:text-5xl">
               {course.titleEn}
             </h1>
             <p className="max-w-3xl text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
@@ -123,13 +120,29 @@ export default async function CourseDetailPage({
       </section>
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <CoursePlayerClient
-          course={course}
-          isLoggedIn={Boolean(user)}
-          initialEnrolled={Boolean(enrollment)}
-          initialCompletedSlugs={enrollment?.completedLessonSlugs ?? []}
-          initialCertificateId={matchingCert?.certificateId ?? null}
-        />
+        {enrollment ? (
+          <section aria-labelledby="enrolled-course" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6">
+            <div>
+              <h2 id="enrolled-course" className="text-balance font-heading text-lg font-semibold">You’re already enrolled in this course</h2>
+              <p className="mt-1 text-sm text-ink-muted">Open this course in My Courses to access your lessons and progress.</p>
+            </div>
+            <Button asChild>
+              <Link href={coursePlayerHref(course)}>
+                {enrollment.progressPercent === 100 ? "Review your course" : "Complete your course"}
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          </section>
+        ) : (
+          <CoursePlayerClient
+            key={course.slug}
+            course={toPublicCourse(course)}
+            isLoggedIn={Boolean(user)}
+            initialEnrolled={false}
+            initialCompletedSlugs={[]}
+            initialCertificateId={null}
+          />
+        )}
       </div>
     </div>
   );

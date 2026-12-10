@@ -11,6 +11,7 @@ export default function TermsPage() {
   return (
     <div>
       <PageHeroHeader
+        tone="linen"
         badge="Terms"
         title="Terms of"
         highlight="Use."

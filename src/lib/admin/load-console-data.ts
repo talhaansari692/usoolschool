@@ -2,8 +2,8 @@ import { connectToDatabase, isDatabaseConfigured } from "@/lib/db/mongoose";
 import {
   getAllCategoriesForAdmin,
   getAllCoursesForAdmin,
-  getUpcomingLiveClasses,
 } from "@/lib/catalog/repository";
+import { getManagedLiveClasses } from "@/lib/live-classes/repository";
 import {
   CertificateModel,
   ContactMessageModel,
@@ -22,7 +22,7 @@ export async function loadConsoleData(isAdmin: boolean, instructorUserId?: strin
   const [categories, courses, liveClasses] = await Promise.all([
     getAllCategoriesForAdmin(),
     getAllCoursesForAdmin(isAdmin ? undefined : instructorUserId),
-    getUpcomingLiveClasses(),
+    getManagedLiveClasses(isAdmin ? undefined : instructorUserId),
   ]);
 
   const videoLessons = courses.reduce(
@@ -54,7 +54,7 @@ export async function loadConsoleData(isAdmin: boolean, instructorUserId?: strin
           EnrollmentModel.countDocuments(),
           CertificateModel.countDocuments(),
           isAdmin
-            ? ContactMessageModel.find().sort({ createdAt: -1 }).limit(20).lean()
+            ? ContactMessageModel.find({ userId: { $exists: false } }).sort({ createdAt: -1 }).limit(20).lean()
             : Promise.resolve([]),
           isAdmin
             ? UserModel.find().sort({ createdAt: -1 }).limit(100).lean()
