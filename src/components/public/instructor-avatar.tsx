@@ -7,14 +7,16 @@ interface InstructorAvatarProps {
   name: string;
   photoUrl?: string;
   size?: "md" | "lg";
+  variant?: "avatar" | "cover";
   className?: string;
 }
 
-/** Circular instructor portrait with automatic fallback to name initials if photo URL fails. */
+/** Instructor portrait (circular avatar or full-bleed card cover) with automatic initials fallback if photo URL fails. */
 export function InstructorAvatar({
   name,
   photoUrl,
   size = "md",
+  variant = "avatar",
   className,
 }: InstructorAvatarProps) {
   const [failed, setFailed] = useState(false);
@@ -26,6 +28,37 @@ export function InstructorAvatar({
     .slice(0, 2)
     .join("")
     .toUpperCase();
+
+  if (variant === "cover") {
+    if (!photoUrl || failed) {
+      return (
+        <div
+          className={cn(
+            "flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-600 font-[family-name:var(--font-heading)] text-4xl font-extrabold tracking-tight text-white",
+            className
+          )}
+          aria-hidden="true"
+        >
+          {initials}
+        </div>
+      );
+    }
+
+    return (
+      /* eslint-disable-next-line @next/next/no-img-element */
+      <img
+        src={photoUrl}
+        alt={name}
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailed(true)}
+        className={cn(
+          "h-full w-full bg-[var(--bg-surface-muted)] object-cover object-top",
+          className
+        )}
+      />
+    );
+  }
 
   const dimensions =
     size === "lg" ? "h-12 w-12 text-sm" : "h-11 w-11 text-sm";

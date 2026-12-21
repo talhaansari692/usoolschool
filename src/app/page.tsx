@@ -80,43 +80,53 @@ export default async function HomePage() {
               </Link>
             </RevealBlock>
 
-            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {instructors.slice(0, 6).map((instructor, idx) => (
                 <RevealBlock key={instructor.slug} delay={idx * 0.04} className="h-full">
-                  <Card className="flex h-full flex-col justify-between bg-[var(--bg-canvas)]">
-                    <CardHeader className="space-y-3 p-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <InstructorAvatar
-                            name={instructor.name}
-                            photoUrl={instructor.photoUrl}
-                          />
-                          <div className="min-w-0">
-                            <CardTitle className="truncate text-base">
-                              {instructor.name}
-                            </CardTitle>
-                            <p className="truncate text-xs text-[var(--ink-muted)]">
-                              {instructor.role}
-                            </p>
-                          </div>
-                        </div>
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--bg-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--ink-primary)]">
-                          <Star
-                            className="h-3 w-3 fill-amber-400 text-amber-400"
-                            aria-hidden="true"
-                          />
-                          {instructor.rating.toFixed(1)}
-                        </span>
+                  <Card className="glass-bento group flex h-full flex-col overflow-hidden bg-[var(--bg-canvas)]">
+                    {/* Full-bleed portrait box */}
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--bg-surface-muted)]">
+                      <InstructorAvatar
+                        variant="cover"
+                        name={instructor.name}
+                        photoUrl={instructor.photoUrl}
+                        className="transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent"
+                      />
+                      <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-bold text-emerald-950 shadow-xs backdrop-blur-sm dark:bg-slate-950/85 dark:text-white">
+                        <Star
+                          className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
+                          aria-hidden="true"
+                        />
+                        {instructor.rating.toFixed(1)}
+                      </span>
+                      <div className="absolute right-3 bottom-3 left-3">
+                        <Badge className="max-w-full truncate border-white/20 bg-emerald-900/85 text-white backdrop-blur-sm">
+                          {instructor.specialty}
+                        </Badge>
                       </div>
-                      <Badge className="w-fit">{instructor.specialty}</Badge>
+                    </div>
+
+                    {/* Trainer Information below image */}
+                    <CardHeader className="space-y-1 p-5 pb-2">
+                      <CardTitle className="truncate text-lg text-[var(--ink-primary)]">
+                        {instructor.name}
+                      </CardTitle>
+                      <p className="truncate text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                        {instructor.role}
+                      </p>
                     </CardHeader>
-                    <CardContent className="space-y-3 p-5 pt-0 text-xs">
+
+                    <CardContent className="flex flex-1 flex-col justify-between space-y-4 p-5 pt-1 text-xs">
                       <p className="line-clamp-3 leading-relaxed text-[var(--ink-secondary)]">
                         {instructor.bio}
                       </p>
                       <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-[var(--ink-muted)]">
                         <span className="inline-flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                          <MapPin className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
                           {instructor.city}
                         </span>
                         <span className="font-semibold text-emerald-800 dark:text-emerald-300">
